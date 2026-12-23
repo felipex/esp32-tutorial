@@ -1,6 +1,7 @@
 # TASK-Lab 01 — Especificação
 
 > **Status:** aprovada — implementada e build validada em `esp32` (2026-12-23)
+> **Revisão 1 (2026-12-23):** aprovada — implementada e build validada em `esp32` (somente build, sem placa) — ver seção 9.
 > **Item do roteiro:** `plans/README.md` → Lab 01 — Estrutura de Projeto, Logs e Memória
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.x
 > **Pasta prevista:** `labs/lab_01_estrutura_logs_memoria/`
@@ -124,3 +125,51 @@ labs/lab_01_estrutura_logs_memoria/
 8. Resultados esperados no monitor serial.
 9. Armadilhas de produção (logs em excesso, `ESP_LOGx` em ISR, heap fragmentado, tabela de partições, `sdkconfig` antigo sobrepondo defaults).
 10. Notas curtas de portabilidade para ESP32-C3/C6/S3/P4 quando aplicável (pinagem, USB/console, flash).
+
+## 9. Revisão 1 — correções e melhorias (aprovada)
+
+Revisão pedida após a conclusão do lab. O escopo continua sendo "estrutura, logs e memória"; nada de tasks extras, ISRs ou periféricos. Branch: `lab-01-revisao`.
+
+### 9.1 Correções no `README.md` / código
+
+1. Notas de portabilidade: corrigir núcleos (ESP32/S3: 2 núcleos Xtensa; C3: 1 núcleo RISC-V; C6: 1 núcleo HP + 1 núcleo LP; P4: 2 núcleos RISC-V HP + 1 LP, sem rádio).
+2. Pinos de strapping do ESP32: GPIO0, 2, **5**, 12 e 15. Incluir o GPIO5 (pino físico 23) na tabela de pinagem e nas armadilhas.
+3. `app_main.c`: trocar a mensagem confusa `"nivel atual da TAG=%s e INFO"` por uma frase clara sobre o nível padrão.
+4. Comando `/dev/ttyACM0` sai da seção de build (o ESP32 genérico usa conversor USB-UART → `/dev/ttyUSB*`) e fica só nas notas de portabilidade.
+
+### 9.2 Melhorias no código (`main/app_main.c`)
+
+| Item | O que entra | API |
+|---|---|---|
+| A | Log periódico passa a mostrar o **high watermark** da pilha da task `main` (em bytes; no ESP-IDF a pilha é contada em bytes) | `uxTaskGetStackHighWaterMark(NULL)` |
+| B | No boot, **motivo do reset** com nome legível (power-on, software, panic, brownout, watchdogs, deep sleep…) e alerta `ESP_LOGW` para resets anormais | `esp_reset_reason()` |
+| C | No boot, **descrição do app**: projeto, versão, versão do IDF, data/hora do build e SHA-256 do ELF (curto). A versão vem de `PROJECT_VER` definido no `CMakeLists.txt` raiz (`1.1.0`) | `esp_app_get_description()`, `esp_app_get_elf_sha256()` |
+| D | **Listar todas as partições** (label, tipo, subtipo, offset, tamanho) com iterador, liberado ao final, substituindo a busca só por `factory`/`nvs` | `esp_partition_find(ESP_PARTITION_TYPE_ANY, …)`, `esp_partition_get()`, `esp_partition_next()`, `esp_partition_iterator_release()` |
+| E | No boot, **heap por capacidade**: livre/total para `MALLOC_CAP_INTERNAL`, `MALLOC_CAP_DMA`, `MALLOC_CAP_EXEC` (IRAM) e `MALLOC_CAP_8BIT`, seguido de um dump detalhado único das regiões internas | `heap_caps_get_free_size()`, `heap_caps_get_total_size()`, `heap_caps_print_heap_info(MALLOC_CAP_INTERNAL)` |
+| G (código) | Após liberar o buffer da demo, verificar a integridade do heap e logar `ESP_LOGE` se houver corrupção | `heap_caps_check_integrity_all(true)` |
+
+Organização: continua em `main/app_main.c` + `main/board_config.h`, uma função por bloco (`log_app_info`, `log_reset_reason`, `log_partitions`, `log_heap_by_caps`, …). Novas constantes em `board_config.h` só se necessário. O `heap_caps_print_heap_info()` usa `printf`, por isso roda uma única vez no boot.
+
+### 9.3 Arquivos alterados
+
+- `CMakeLists.txt` (raiz): `set(PROJECT_VER "1.1.0")` antes de `project()`.
+- `main/CMakeLists.txt`: `PRIV_REQUIRES` ganha `esp_app_format` (necessário com `MINIMAL_BUILD`).
+- `main/app_main.c`: itens 9.1.3 e A–E, G.
+- `README.md`: correções 9.1 e as seções abaixo.
+- `sdkconfig.defaults` e `partitions.csv`: **sem mudança**.
+
+### 9.4 Novidades no `README.md`
+
+- **F — Tamanho do firmware no build**: `idf.py size`, `idf.py size-components` e `idf.py size-files`, explicando DRAM, IRAM, flash code/rodata e como relacionar com o heap visto em runtime.
+- **G — Armadilhas (texto)**: heap poisoning (`CONFIG_HEAP_POISONING_LIGHT`/`COMPREHENSIVE`) e `heap_caps_check_integrity_all()` para achar corrupção; formato de log v2 (`CONFIG_LOG_VERSION_2`) para reduzir o binário em produção; custo de `heap_caps_print_heap_info()`/`printf` na pilha.
+- Explicação dos itens A–E na seção "Como o código funciona", das capacidades de heap do ESP32 (DRAM, IRAM, DMA) e da importância do motivo do reset em campo.
+- "Resultado esperado no monitor" atualizado; "Tarefas, núcleos e memória" atualizado com o novo tamanho do binário e o high watermark observado/esperado.
+
+### 9.5 Validação
+
+1. Build limpo (`rm -f sdkconfig && idf.py set-target esp32 && idf.py build`) sem warnings.
+2. `idf.py size` executado e números registrados no README.
+3. Conferir se a pilha da `main` (3584 bytes) continua suficiente; se o dump de heap exigir mais, aumentar `CONFIG_ESP_MAIN_TASK_STACK_SIZE` em `sdkconfig.defaults` e documentar (única mudança permitida nos defaults).
+4. Sem placa conectada, registrar que a validação foi apenas de build.
+5. Atualizar a linha do Lab 01 em "Progresso" (`plans/README.md`) mencionando a revisão; commit `feat(lab-01): ...` e PR para `main`.
+

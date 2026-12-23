@@ -8,3 +8,6 @@
 
 // A cada N ciclos, executa a alocação temporária.
 #define APP_HEAP_DEMO_EVERY_N_CYCLES 5
+
+// Caracteres do SHA-256 do ELF exibidos no boot (o completo tem 64).
+#define APP_ELF_SHA_PRINT_LEN 16
