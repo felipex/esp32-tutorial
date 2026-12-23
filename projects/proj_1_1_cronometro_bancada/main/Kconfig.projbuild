@@ -1,0 +1,52 @@
+menu "Cronometro de Bancada"
+
+    config CRONO_INICIO_GPIO
+        int "GPIO da entrada de inicio (ativo baixo)"
+        default 25
+        range 0 SOC_GPIO_IN_RANGE_MAX
+        help
+            Precisa ser menor que o GPIO de fim: se as duas bordas estiverem
+            pendentes ao mesmo tempo, o driver atende primeiro o GPIO de menor
+            numero. No ESP32, nao use GPIO6-11 (flash); GPIO34-39 exigem
+            pull-up externo e nao servem para o autoteste.
+
+    config CRONO_FIM_GPIO
+        int "GPIO da entrada de fim (ativo baixo)"
+        default 26
+        range 0 SOC_GPIO_IN_RANGE_MAX
+
+    config CRONO_REARME_MS
+        int "Rearme apos uma medida (ms)"
+        default 50
+        range 0 5000
+        help
+            Tempo apos o fim de uma medida em que novos inicios sao ignorados.
+            Filtra repiques de botao; use 0 com sensores rapidos.
+
+    config CRONO_LIMITE_S
+        int "Duracao maxima de uma medida (s)"
+        default 60
+        range 1 3600
+
+    config CRONO_LOTE
+        int "Medidas por lote (0 = acumular sempre)"
+        default 10
+        range 0 10000
+        help
+            Ao completar o lote, o resumo e impresso e a estatistica recomeca.
+
+    config CRONO_AUTOTESTE
+        bool "Autoteste: gerar as bordas pelo proprio ESP32"
+        default n
+        help
+            O GPTimer gera nos pinos de inicio e fim, em dreno aberto, um par
+            de bordas com intervalo conhecido. Desconecte sensores com saida
+            push-pull antes de ativar.
+
+    config CRONO_AUTOTESTE_US
+        int "Intervalo de referencia do autoteste (us)"
+        depends on CRONO_AUTOTESTE
+        default 10000
+        range 100 100000
+
+endmenu
