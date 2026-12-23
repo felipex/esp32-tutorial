@@ -222,7 +222,10 @@ Depois, o LED dá dois pulsos curtos a cada 2 s. O hash deve ser igual ao da lin
 
 Em 2026-12-23, com a imagem de `.idf-image`:
 
-- Firmware compilado no host (EIM) e no Docker com **SHA-256 idênticos** em app (`acd5a03fb27a4ec3…`), ELF, bootloader e tabela de partições.
+- Firmware com **SHA-256 idênticos** no host (EIM) e no artefato baixado do GitHub Actions: app (`acd5a03fb27a4ec3…`), ELF, bootloader e tabela de partições.
+- CI completo em cerca de 3 minutos: 8 firmwares e 3 conjuntos de testes em paralelo. Cada job da matriz leva de 1min40 a 2min50; o mais lento é o Lab 03, que não usa `MINIMAL_BUILD`.
+- Disco do runner após o build: 68 GB usados e 77 GB livres.
+- O próprio CI barrou este projeto na primeira execução: o lock ficou desatualizado quando `sys_monitor` entrou na `dev`.
 - Falhas provocadas em cópias temporárias, todas detectadas: lock desatualizado, lock ausente, erro de compilação, teste reprovado e versão divergente.
 - Gravação em placa: pendente.
 

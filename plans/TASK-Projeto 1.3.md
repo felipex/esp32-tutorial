@@ -1,6 +1,7 @@
 # TASK-Projeto 1.3 — Especificação
 
-> **Status:** aguardando aprovação
+> **Status:** aprovada (opção A da seção 8) — implementada; build local, Docker e GitHub Actions validados em `esp32` (2026-12-23); gravação em placa pendente
+> **Resumo:** workflow com descoberta automática de projetos, `Dockerfile` com contexto na raiz, verificação de `dependencies.lock`, testes de host e artefatos com checksums; CI verde com 8 firmwares e 3 conjuntos de testes em cerca de 3 minutos, e binários do CI idênticos aos do host
 > **Item do roteiro:** `plans/README.md` → Projeto 1.3 — Ambiente de Build Reprodutível com CI
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.1
 > **Branch:** `proj-1-3-build-ci` (a partir da `dev`)
@@ -194,7 +195,7 @@ O último ponto acima afeta o **Projeto 1.2**, que cria `components/sys_monitor/
 - **Opção A (recomendada):** manter a verificação rígida. Quem muda `components/` atualiza, no mesmo PR, os locks afetados. Isso exige uma exceção no `AGENTS.md`, limitada a `dependencies.lock` e feita em um PR `docs-` separado.
 - **Opção B:** ignorar diferenças apenas em `manifest_hash`. Não exige exceção, mas os locks ficam desatualizados e mudanças reais no manifesto podem passar despercebidas.
 
-A spec assume a opção A.
+**Decisão (2026-12-23): opção A.** A exceção entrou no `AGENTS.md` pelo PR #15.
 
 ## 9. Plano de validação
 
