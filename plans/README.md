@@ -19,6 +19,14 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
   - [x] Lab 01 — concluído (spec aprovada, código + `README.md`, build validado em `esp32` em 2026-12-23)
   - [x] Lab 02 — concluído (spec aprovada, componentes `led_driver`/`heartbeat` + `README.md`, build validado em `esp32` em 2026-12-23)
   - [x] Lab 03 — concluído (spec aprovada, EIM + Docker + `dependencies.lock` + `README.md`, builds local e Docker validados em `esp32` em 2026-12-23)
+  - [ ] Lab 04 · [ ] Lab 05 · [ ] Projeto 1.1 · [ ] Projeto 1.2 · [ ] Projeto 1.3
+- **Módulo 2:** [ ] Lab 06 · [ ] Lab 07 · [ ] Lab 08 · [ ] Lab 09 · [ ] Lab 10 · [ ] Projeto 2.1 · [ ] Projeto 2.2 · [ ] Projeto 2.3
+- **Módulo 3:** [ ] Lab 11 · [ ] Lab 12 · [ ] Projeto 3.1 · [ ] Projeto 3.2 · [ ] Projeto 3.3
+- **Módulo 4:** [ ] Lab 13 · [ ] Lab 14 · [ ] Lab 15 · [ ] Lab 16 · [ ] Projeto 4.1 · [ ] Projeto 4.2 · [ ] Projeto 4.3
+- **Módulo 5:** [ ] Lab 17 · [ ] Lab 18 · [ ] Projeto 5.1 · [ ] Projeto 5.2 · [ ] Projeto 5.3
+- **Módulo 6:** [ ] Lab 19 · [ ] Lab 20 · [ ] Lab 21 · [ ] Lab 22 · [ ] Projeto 6.1 · [ ] Projeto 6.2 · [ ] Projeto 6.3
+
+> Itens concluídos ganham uma linha própria com data e resumo, como os do Módulo 1. Pastas: labs em `labs/lab_XX_<slug>/`, projetos em `projects/proj_X_Y_<slug>/`.
 
 
 * **Alvo padrão:** ESP32 genérico (`ESP32-D0WD` / DevKit WROOM-32)
@@ -47,7 +55,7 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 * \[ \] **Projeto 1.2 — Monitor de Saúde do Sistema (Componente Reutilizável)**
   * Componente `components/sys_monitor/` com `Kconfig` próprio rodando em baixa prioridade para reportar heap livre, *high watermark* de *stack* de cada tarefa e uso aproximado de CPU.
 * \[ \] **Projeto 1.3 — Ambiente de Build Reprodutível com CI**
-  * Repositório modelo com `sdkconfig.defaults`, `partitions.csv`, `dependencies.lock` e `Dockerfile` mínimo (`espressif/idf`) capaz de compilar automaticamente em pipeline.
+  * Vai além do Lab 03: workflow de **GitHub Actions** que compila labs/projetos em matriz (`espressif/idf` com versão fixada em `.idf-version`), contexto de `docker build` na raiz do repositório para incluir `components/` compartilhados, verificação de `dependencies.lock` atualizado e publicação dos binários como artefatos.
 
 ---
 
@@ -58,7 +66,7 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 * \[ \] **Lab 07 — Leituras Analógicas (ADC Oneshot e Contínuo/DMA)**
   * Leitura calibrada em mV (`esp_adc/adc_oneshot.h` + `adc_cali`) e amostragem rápida via `adc_continuous` (DMA). *(Priorizar ADC1 com Wi-Fi ativo).*
 * \[ \] **Lab 08 — Touch Capacitivo Nativo**
-  * Leitura e filtragem de ruído nos pinos capacitivos do ESP32 genérico.
+  * Leitura e filtragem de ruído nos pinos capacitivos do ESP32 genérico com o driver novo `driver/touch_sens.h` (componente `esp_driver_touch_sens`, touch V1 no ESP32); não usar o legado `driver/touch_pad.h`.
 * \[ \] **Lab 09 — Barramentos I2C e SPI com DMA**
   * Empacotar um sensor real em um **componente próprio** usando `i2c_master` e `spi_master` com DMA.
 * \[ \] **Lab 10 — Periféricos Especiais (PCNT e RMT)**
@@ -78,16 +86,16 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 ## Módulo 3: Persistência e Serial (PC e Celular via OTG)
 
 * \[ \] **Lab 11 — Armazenamento NVS e LittleFS**
-  * Persistência de calibração/configurações na NVS e gravação de *logs* CSV/JSON offline em LittleFS / SD Card.
+  * Persistência de calibração/configurações na NVS e gravação de *logs* CSV/JSON offline em LittleFS na flash interna. *(SD Card via SPI é extensão opcional, pois exige hardware extra.)*
 * \[ \] **Lab 12 — Comunicação Serial (UART e OTG para Celular)**
-  * Protocolo com *framing* e fila de eventos pela UART (via USB-Serial/OTG no ESP32 genérico; notas sobre USB nativo no S3/C3/C6/P4).
+  * Protocolo com *framing* e fila de eventos pela UART. O ESP32 genérico **não tem USB nativo**: o celular (host USB via cabo OTG) fala com o chip conversor USB-UART da DevKit (CP2102/CH340), que fica ligado à UART0. Notas sobre USB Serial/JTAG e TinyUSB no S3/C3/C6/P4.
 
 ### Projetos Finais — Módulo 3
 
 * \[ \] **Projeto 3.1 — Datalogger Autônomo com Buffer Offline**
   * Gravação periódica de registros CSV/JSON em **LittleFS** com rotação simples de arquivos e parâmetros de calibração (offset/escala) salvos na **NVS**.
 * \[ \] **Projeto 3.2 — Interface de Bancada para Celular Android via OTG**
-  * Protocolo serial compacto (*delimiting*, *checksum* e fila de eventos `UART`) para envio de comandos e recebimento de leituras contínuas via cabo USB-OTG sem rede.
+  * Protocolo serial compacto (*delimiting*, *checksum* e fila de eventos `UART`) para envio de comandos e recebimento de leituras contínuas via cabo USB-OTG sem rede (celular como host USB, conversor USB-UART da placa no meio).
 * \[ \] **Projeto 3.3 — Sistema de Calibração Interativa via CLI Serial**
   * Console de comandos pela `UART` para consultar/alterar valores da **NVS**, ajustar limiares, testar periféricos e exportar arquivos do **LittleFS** em texto formatado.
 
@@ -136,7 +144,7 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 ## Módulo 6: Confiabilidade, Energia e Produção
 
 * \[ \] **Lab 19 — Sleep Modes (Light Sleep e Deep Sleep)**
-  * Despertar por timer RTC, pino externo (`ext0`/`ext1`) ou touch, estado em `RTC_DATA_ATTR` e ciclo completo de bateria.
+  * Despertar por timer RTC, pino externo (`ext0` / `esp_sleep_enable_ext1_wakeup_io`) ou touch (`touch_sens`), estado em `RTC_DATA_ATTR` e ciclo completo de bateria. *(No ESP32, `ext0` não combina com touch/ULP.)*
 * \[ \] **Lab 20 — Watchdogs (TWDT/IWDT) e Core Dump**
   * Configuração de `esp_task_wdt`, proteção de *brownout* e leitura de *Core Dump* na Flash.
 * \[ \] **Lab 21 — Atualização Remota (OTA) com Rollback**

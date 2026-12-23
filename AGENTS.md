@@ -1,7 +1,7 @@
 # AGENTS.md — Tutoriais ESP-IDF v6.x
 
 Série de labs e projetos em **C** com ESP-IDF v6.x. Alvo padrão: `esp32` (ESP32-D0WD / DevKit WROOM-32).
-O roteiro oficial (22 labs, 18 projetos) é `plans/README.md`. Ainda não há código: `labs/`, `projects/` e `components/` são criados sob demanda.
+O roteiro oficial (22 labs, 18 projetos) é `plans/README.md`. O progresso fica na seção "Progresso" de `plans/README.md`; `labs/`, `projects/` e `components/` crescem sob demanda.
 
 ## Ambiente e build
 - ESP-IDF é instalado via **EIM** (v6.1) e `idf.py` **não** está no PATH. Ative no mesmo comando do shell:
@@ -19,7 +19,7 @@ O roteiro oficial (22 labs, 18 projetos) é `plans/README.md`. Ainda não há c�
 - Na dúvida sobre uma API, confira os headers e `examples/` em `~/.espressif/v6.1/esp-idf`.
 
 ## Estrutura
-- `labs/lab_XX_<slug>/` e `projects/mod_XX_<slug>/`: cada um é um projeto ESP-IDF independente.
+- `labs/lab_XX_<slug>/` e `projects/proj_X_Y_<slug>/` (ex.: Projeto 1.2 → `projects/proj_1_2_monitor_saude/`): cada um é um projeto ESP-IDF independente.
 - `components/<nome>/` para código compartilhado, ou `<projeto>/components/<nome>/` se for local. Componentes levam `include/` e, quando fizer sentido, `Kconfig` e `idf_component.yml`.
 
 Obrigatório em cada projeto:
@@ -67,4 +67,4 @@ Obrigatório em cada projeto:
 8. **Após a confirmação do PR, pedir ao usuário para apagar a branch** (local e remota).
 9. **Não alterar labs/projetos já concluídos** sem pedido explícito. Se a implementação aprovada exigir mudança de escopo, atualize primeiro a spec em `plans/TASK-Lab XX.md` e peça nova aprovação.
 
-Projetos finais (`projects/mod_XX_<slug>/`) seguem o mesmo fluxo, usando `plans/TASK-Projeto X.Y.md` como especificação.
+Projetos finais (`projects/proj_X_Y_<slug>/`) seguem o mesmo fluxo, usando `plans/TASK-Projeto X.Y.md` como especificação.
