@@ -22,9 +22,9 @@ Material necessário:
 O esquema abaixo segue a placa **ESP32 DevKit V1 de 30 pinos**, com o conector USB para baixo e a antena para cima. A numeração física considerada é: coluna esquerda de cima para baixo = pinos 1–15; coluna direita de cima para baixo = pinos 16–30. Alguns fabricantes imprimem os rótulos apenas com o nome do GPIO (ex.: `D2`) — confira o silkscreen da sua placa, pois pode haver variações de layout.
 
 ```text
-                         [ antena Wi-Fi ]
-                    +----------------------+
-             EN   1 |                      | 16  D23 (GPIO23)
+                        [ antena Wi-Fi ]
+                   +----------------------+
+            EN   1 |                      | 16  D23 (GPIO23)
           VP/36  2 |                      | 17  D22 (GPIO22)
           VN/39  3 |                      | 18  TX0 (GPIO1)
           D34    4 |                      | 19  RX0 (GPIO3)
@@ -39,7 +39,7 @@ O esquema abaixo segue a placa **ESP32 DevKit V1 de 30 pinos**, com o conector U
           D13   13 |                      | 28  D15 (GPIO15)
           GND   14 |                      | 29  GND
           VIN   15 |                      | 30  3V3
-                    +----------------------+
+                   +----------------------+
                        [ USB micro-B ]
        * LED onboard presente na maioria das DevKits V1; não usado neste lab.
        * GPIO0 fica apenas no botão BOOT/strapping desta placa (não exposto no header).
