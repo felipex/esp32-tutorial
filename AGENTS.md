@@ -7,7 +7,8 @@ O roteiro oficial (22 labs, 18 projetos) é `plans/README.md`. O progresso fica 
 - ESP-IDF é instalado via **EIM** (v6.1) e `idf.py` **não** está no PATH. Ative no mesmo comando do shell:
   `source ~/.espressif/tools/activate_idf_v6.1.sh && idf.py build`
 - A raiz não é um projeto: rode `idf.py` dentro da pasta do lab/projeto (ou use `idf.py -C <pasta>`).
-- Validação: `idf.py set-target esp32 && idf.py build`. Não há testes, linter nem CI configurados.
+- Validação: `idf.py set-target esp32 && idf.py build`. Não há linter configurado.
+- **CI** (`.github/workflows/build.yml`, Projeto 1.3): a cada PR para `dev` ou `main`, compila todos os labs/projetos em Docker, confere os `dependencies.lock` e roda os testes de host (`test_apps/host/`, target `linux`). Projetos novos entram sozinhos. O check que resume o resultado é o `ci-ok`; só faça merge com ele verde.
 - Um `sdkconfig` existente prevalece sobre `sdkconfig.defaults`: após alterar os defaults, apague o `sdkconfig` gerado (ou rode `set-target` de novo).
 - `.gitignore` na raiz ignora `build/`, `sdkconfig`, `sdkconfig.old` e `managed_components/`. `dependencies.lock` é versionado.
 - Docker é usado apenas nos labs/fluxos de CI.
@@ -75,7 +76,7 @@ Projetos finais (`projects/proj_X_Y_<slug>/`) seguem o mesmo fluxo, usando `plan
 - **Tarefas simultâneas** usam um `git worktree` por branch, dentro de `worktree/` na raiz do repositório (ignorada pelo `.gitignore`): `git worktree add worktree/esp32-tutorial-lab04 -b lab-04-<slug> dev`. Cada worktree tem sua própria sessão e seu próprio `build/`; o ESP-IDF do EIM é compartilhado. Buscas (`grep`, `find`) na raiz devem excluir `worktree/`, que contém cópias completas do repositório.
 - **Cada tarefa altera só os próprios arquivos**: a pasta do lab/projeto, a sua spec e o seu checkbox em `plans/README.md`. Não crie resumos de progresso em arquivos comuns.
 - **Regras em PR próprio**: `AGENTS.md`, `CLAUDE.md` e o restante de `plans/README.md` não são alterados em branch de lab/projeto, e sim em uma branch `docs-<slug>` com PR curto para `dev`. Depois do merge, cada sessão aberta roda `git fetch origin && git merge origin/dev` na sua branch e relê as regras.
-- **Componentes compartilhados em PR próprio**: mudanças em `components/` são integradas na `dev` antes dos labs/projetos que dependem delas. Criar ou mudar um componente com `idf_component.yml` altera o `manifest_hash` do `dependencies.lock` dos projetos que declaram `EXTRA_COMPONENT_DIRS`, mesmo que não o usem: recompile-os e versione os locks atualizados no mesmo PR.
+- **Componentes compartilhados em PR próprio**: mudanças em `components/` são integradas na `dev` antes dos labs/projetos que dependem delas. Criar ou mudar um componente com `idf_component.yml` altera o `manifest_hash` do `dependencies.lock` dos projetos que declaram `EXTRA_COMPONENT_DIRS`, mesmo que não o usem: rode `idf.py reconfigure` neles (o build incremental pode não atualizar o lock) e versione os locks atualizados no mesmo PR.
 - **Placa**: só uma sessão por vez grava ou monitora uma porta serial. Antes de gravar, confira se ela está livre (`fuser -v /dev/ttyUSB0`) e combine com o usuário se houver outra tarefa em teste: porta livre não garante que a placa esteja livre.
-- Se ainda houver conflito, quem fizer o merge por último atualiza a branch com `git merge origin/dev`, preserva as mudanças das duas tarefas e refaz o build.
+- Se ainda houver conflito, quem fizer o merge por último atualiza a branch com `git merge origin/dev`, preserva as mudanças das duas tarefas e refaz o build. Se o merge trouxe mudanças em `components/`, rode antes `idf.py reconfigure`.
 - Antes de criar componentes compartilhados em `components/` em tarefas paralelas, confira se outra branch aberta já usa o mesmo nome.
