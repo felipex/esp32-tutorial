@@ -15,7 +15,9 @@
 Guia de acompanhamento prático para dominar o desenvolvimento profissional com **ESP-IDF v6.x** em C padrão.
 
 ## Progresso
-- **Módulo 1:** [x] Lab 01 — concluído (spec aprovada, código + `README.md`, build validado em `esp32` em 2026-12-23)
+- **Módulo 1:**
+  - [x] Lab 01 — concluído (spec aprovada, código + `README.md`, build validado em `esp32` em 2026-12-23)
+  - [x] Lab 02 — concluído (spec aprovada, componentes `led_driver`/`heartbeat` + `README.md`, build validado em `esp32` em 2026-12-23)
 
 
 * **Alvo padrão:** ESP32 genérico (`ESP32-D0WD` / DevKit WROOM-32)
@@ -28,7 +30,7 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 
 * \[x\] **Lab 01 — Estrutura de Projeto, Logs e Memória**
   * `CMakeLists.txt`, `sdkconfig.defaults`, níveis de `ESP_LOGx`, inspeção de heap livre e `partitions.csv`.
-* \[ \] **Lab 02 — Criação de Componentes Reutilizáveis (`components/`)**
+* \[x\] **Lab 02 — Criação de Componentes Reutilizáveis (`components/`)**
   * Isolar drivers e regras de negócio com `CMakeLists.txt`, `include/`, `idf_component.yml` e `Kconfig` próprio.
 * \[ \] **Lab 03 — Ambientes Isolados (EIM + Docker para Build/CI)**
   * Travar versões no EIM, versionar `dependencies.lock` e criar `Dockerfile` mínimo para CI/projetos legados.

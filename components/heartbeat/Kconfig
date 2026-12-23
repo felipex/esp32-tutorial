@@ -1,0 +1,27 @@
+menu "Heartbeat"
+
+    config HEARTBEAT_PERIOD_MS
+        int "Interval between heartbeat cycles (ms)"
+        default 2000
+        range 200 60000
+        help
+            Total duration of one heartbeat cycle. The LED stays off during
+            the remainder of the cycle after all pulses are emitted.
+
+    config HEARTBEAT_PULSE_MS
+        int "Duration of each LED pulse (ms)"
+        default 120
+        range 20 2000
+        help
+            Time the LED stays on for each short pulse. The off gap between
+            consecutive pulses uses the same duration.
+
+    config HEARTBEAT_PULSES
+        int "Number of pulses per heartbeat cycle"
+        default 2
+        range 1 10
+        help
+            Number of short pulses emitted at the start of each cycle.
+            The sum of pulse and gap durations must fit in the cycle period.
+
+endmenu
