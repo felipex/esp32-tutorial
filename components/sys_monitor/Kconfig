@@ -1,0 +1,57 @@
+menu "System Monitor"
+
+    config SYS_MONITOR_PERIOD_MS
+        int "Intervalo entre relatorios (ms)"
+        default 5000
+        range 1000 3600000
+        help
+            Duracao nominal da janela de medicao. Cada coleta percorre as
+            stacks dentro de uma secao critica do FreeRTOS; por isso o minimo
+            e 1 s.
+
+    config SYS_MONITOR_MAX_TASKS
+        int "Maximo de tasks acompanhadas"
+        default 24
+        range 8 64
+        help
+            Capacidade dos buffers, alocados uma unica vez em
+            sys_monitor_start(). Se houver mais tasks que isso, o relatorio
+            traz apenas o heap e um aviso.
+
+    config SYS_MONITOR_TASK_PRIORITY
+        int "Prioridade da task do monitor"
+        default 1
+        range 1 5
+
+    config SYS_MONITOR_TASK_STACK
+        int "Stack da task do monitor (bytes)"
+        default 3072
+        range 2048 8192
+
+    config SYS_MONITOR_STACK_WARN_BYTES
+        int "Avisar quando a folga de stack ficar abaixo de (bytes)"
+        default 512
+        range 0 4096
+        help
+            Aviso emitido uma vez por task. 0 desliga.
+
+    config SYS_MONITOR_HEAP_WARN_BYTES
+        int "Avisar quando o heap interno livre ficar abaixo de (bytes)"
+        default 20480
+        range 0 262144
+        help
+            Aviso rearmado quando o heap volta a ficar acima do limite.
+            0 desliga.
+
+    config SYS_MONITOR_CPU_USAGE
+        bool "Informar uso de CPU"
+        default y
+        depends on FREERTOS_GENERATE_RUN_TIME_STATS
+        depends on FREERTOS_RUN_TIME_STATS_USING_ESP_TIMER
+        depends on FREERTOS_RUN_TIME_COUNTER_TYPE_U64
+        help
+            Exige as estatisticas de execucao do FreeRTOS com o relogio do
+            esp_timer e contador de 64 bits. Elas tem custo em toda troca de
+            contexto, por isso o componente nao as liga sozinho.
+
+endmenu

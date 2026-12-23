@@ -12,6 +12,6 @@ dependencies:
 direct_dependencies:
 - idf
 - led_driver
-manifest_hash: 2e8adaeaade502f8d807f13abb47613f0938dc429d8489e264d8908f9213f2fb
+manifest_hash: 87d1fc4f90ed5ddcfa8d643af15e08b514e8bf6cf353636e08d447d1e6e7cac7
 target: esp32
 version: 3.0.0
