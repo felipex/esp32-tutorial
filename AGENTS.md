@@ -65,7 +65,7 @@ Obrigatório em cada projeto:
 6. **Validar o build** (`idf.py set-target esp32 && idf.py build`), revisar o `README.md` e só então marcar o checkbox correspondente em `plans/README.md`. Os checkboxes estão escritos como `\[ \]` (viram `\[x\]`). Registre data e validação em "Status" e "Resumo", no cabeçalho da spec.
 7. **Fazer commit** seguindo a convenção e **abrir um pull request** para `dev` (`gh pr create --base dev`); aguardar a confirmação do PR (revisão/merge).
 8. **Após a confirmação do PR, pedir ao usuário para apagar a branch** (local e remota) e, se a tarefa usou um worktree, removê-lo (`git worktree remove <pasta>`).
-9. **Não alterar labs/projetos já concluídos** sem pedido explícito. Se a implementação aprovada exigir mudança de escopo, atualize primeiro a spec em `plans/TASK-Lab XX.md` e peça nova aprovação.
+9. **Não alterar labs/projetos já concluídos** sem pedido explícito. Única exceção: o `dependencies.lock`, quando uma mudança em `components/` o desatualizar. Se a implementação aprovada exigir mudança de escopo, atualize primeiro a spec em `plans/TASK-Lab XX.md` e peça nova aprovação.
 
 Projetos finais (`projects/proj_X_Y_<slug>/`) seguem o mesmo fluxo, usando `plans/TASK-Projeto X.Y.md` como especificação.
 
@@ -75,7 +75,7 @@ Projetos finais (`projects/proj_X_Y_<slug>/`) seguem o mesmo fluxo, usando `plan
 - **Tarefas simultâneas** usam um `git worktree` por branch, dentro de `worktree/` na raiz do repositório (ignorada pelo `.gitignore`): `git worktree add worktree/esp32-tutorial-lab04 -b lab-04-<slug> dev`. Cada worktree tem sua própria sessão e seu próprio `build/`; o ESP-IDF do EIM é compartilhado. Buscas (`grep`, `find`) na raiz devem excluir `worktree/`, que contém cópias completas do repositório.
 - **Cada tarefa altera só os próprios arquivos**: a pasta do lab/projeto, a sua spec e o seu checkbox em `plans/README.md`. Não crie resumos de progresso em arquivos comuns.
 - **Regras em PR próprio**: `AGENTS.md`, `CLAUDE.md` e o restante de `plans/README.md` não são alterados em branch de lab/projeto, e sim em uma branch `docs-<slug>` com PR curto para `dev`. Depois do merge, cada sessão aberta roda `git fetch origin && git merge origin/dev` na sua branch e relê as regras.
-- **Componentes compartilhados em PR próprio**: mudanças em `components/` são integradas na `dev` antes dos labs/projetos que dependem delas.
+- **Componentes compartilhados em PR próprio**: mudanças em `components/` são integradas na `dev` antes dos labs/projetos que dependem delas. Criar ou mudar um componente com `idf_component.yml` altera o `manifest_hash` do `dependencies.lock` dos projetos que declaram `EXTRA_COMPONENT_DIRS`, mesmo que não o usem: recompile-os e versione os locks atualizados no mesmo PR.
 - **Placa**: só uma sessão por vez grava ou monitora uma porta serial. Antes de gravar, confira se ela está livre (`fuser -v /dev/ttyUSB0`) e combine com o usuário se houver outra tarefa em teste: porta livre não garante que a placa esteja livre.
 - Se ainda houver conflito, quem fizer o merge por último atualiza a branch com `git merge origin/dev`, preserva as mudanças das duas tarefas e refaz o build.
 - Antes de criar componentes compartilhados em `components/` em tarefas paralelas, confira se outra branch aberta já usa o mesmo nome.
