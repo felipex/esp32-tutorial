@@ -1,81 +1,88 @@
 #include "heartbeat.h"
 
+#include <inttypes.h>
 #include <stdbool.h>
-#include <stdint.h>
+#include <stdlib.h>
 
+#include "esp_check.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "led_driver.h"
-#include "sdkconfig.h"
 
 static const char *TAG = "HEARTBEAT";
 
-static uint32_t s_cycle_start_ms;
-static bool s_led_on;
-static bool s_initialized;
+// Defaults invalidos no menuconfig quebram o build em vez de falhar na placa.
+_Static_assert(2ULL * CONFIG_HEARTBEAT_PULSE_MS * CONFIG_HEARTBEAT_PULSES <= CONFIG_HEARTBEAT_PERIOD_MS,
+               "Heartbeat: 2 * HEARTBEAT_PULSE_MS * HEARTBEAT_PULSES deve caber em HEARTBEAT_PERIOD_MS");
+
+struct heartbeat {
+    heartbeat_config_t config;
+    led_driver_handle_t led;
+    uint32_t cycle_start_ms;
+    bool led_on;
+};
 
 static uint32_t now_ms(void)
 {
     return (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
 }
 
-esp_err_t heartbeat_init(void)
+esp_err_t heartbeat_new(const heartbeat_config_t *config, led_driver_handle_t led,
+                        heartbeat_handle_t *ret_hb)
 {
-    const uint64_t active_ms = (uint64_t)CONFIG_HEARTBEAT_PULSE_MS * 2ULL *
-                               (uint64_t)CONFIG_HEARTBEAT_PULSES;
-    if (active_ms > CONFIG_HEARTBEAT_PERIOD_MS) {
-        ESP_LOGE(TAG, "Configuracao invalida: pulsos e pausas (%llu ms) excedem o periodo (%d ms)",
-                 (unsigned long long)active_ms, CONFIG_HEARTBEAT_PERIOD_MS);
-        return ESP_ERR_INVALID_ARG;
-    }
+    ESP_RETURN_ON_FALSE(config && led && ret_hb, ESP_ERR_INVALID_ARG, TAG, "argumento nulo");
+    ESP_RETURN_ON_ERROR(heartbeat_config_validate(config), TAG,
+                        "config invalida: 2 x %" PRIu32 " ms x %" PRIu32 " pulsos excede %" PRIu32 " ms",
+                        config->pulse_ms, config->pulses, config->period_ms);
 
-    esp_err_t err = led_driver_init();
+    struct heartbeat *hb = calloc(1, sizeof(*hb));
+    ESP_RETURN_ON_FALSE(hb, ESP_ERR_NO_MEM, TAG, "sem memoria para o heartbeat");
+    hb->config = *config;
+    hb->led = led;
+    hb->cycle_start_ms = now_ms();
+    hb->led_on = false;
+
+    esp_err_t err = led_driver_off(led);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Falha ao inicializar LED: %s", esp_err_to_name(err));
+        free(hb);
         return err;
     }
 
-    s_cycle_start_ms = now_ms();
-    s_led_on = false;
-    s_initialized = true;
-
-    ESP_LOGI(TAG, "Heartbeat iniciado: periodo=%d ms, pulso=%d ms, pulsos=%d",
-             CONFIG_HEARTBEAT_PERIOD_MS, CONFIG_HEARTBEAT_PULSE_MS, CONFIG_HEARTBEAT_PULSES);
+    ESP_LOGI(TAG, "Heartbeat criado: periodo=%" PRIu32 " ms, pulso=%" PRIu32 " ms, pulsos=%" PRIu32,
+             config->period_ms, config->pulse_ms, config->pulses);
+    *ret_hb = hb;
     return ESP_OK;
 }
 
-void heartbeat_process(void)
+esp_err_t heartbeat_delete(heartbeat_handle_t hb)
 {
-    if (!s_initialized) {
-        return;
+    ESP_RETURN_ON_FALSE(hb, ESP_ERR_INVALID_ARG, TAG, "handle nulo");
+    esp_err_t err = led_driver_off(hb->led);
+    free(hb);
+    return err;
+}
+
+esp_err_t heartbeat_process(heartbeat_handle_t hb, uint32_t *ret_wait_ms)
+{
+    ESP_RETURN_ON_FALSE(hb, ESP_ERR_INVALID_ARG, TAG, "handle nulo");
+
+    const uint32_t period = hb->config.period_ms;
+    uint32_t elapsed = now_ms() - hb->cycle_start_ms;
+    if (elapsed >= period) {
+        // Reancora o inicio do ciclo: mantem a fase mesmo quando now_ms() da a volta.
+        hb->cycle_start_ms += (elapsed / period) * period;
+        elapsed %= period;
     }
 
-    const uint32_t period_ms = CONFIG_HEARTBEAT_PERIOD_MS;
-    const uint32_t pulse_ms = CONFIG_HEARTBEAT_PULSE_MS;
-    const uint32_t pulses = CONFIG_HEARTBEAT_PULSES;
-    const uint32_t slot_ms = pulse_ms * 2U;
-    const uint32_t active_ms = pulses * slot_ms;
-
-    uint32_t elapsed = now_ms() - s_cycle_start_ms;
-    if (elapsed >= period_ms) {
-        uint32_t cycles = elapsed / period_ms;
-        s_cycle_start_ms += cycles * period_ms;
-        elapsed %= period_ms;
+    uint32_t wait_ms = 0;
+    const bool on = heartbeat_pattern_eval(&hb->config, elapsed, &wait_ms);
+    if (ret_wait_ms != NULL) {
+        *ret_wait_ms = wait_ms;
     }
 
-    bool on = false;
-    if (elapsed < active_ms) {
-        uint32_t phase = elapsed % slot_ms;
-        on = phase < pulse_ms;
+    if (on != hb->led_on) {
+        ESP_RETURN_ON_ERROR(led_driver_set(hb->led, on), TAG, "falha ao atualizar LED");
+        hb->led_on = on;
     }
-
-    if (on != s_led_on) {
-        esp_err_t err = led_driver_set(on);
-        if (err == ESP_OK) {
-            s_led_on = on;
-        } else {
-            ESP_LOGW(TAG, "Falha ao atualizar LED: %s", esp_err_to_name(err));
-        }
-    }
+    return ESP_OK;
 }

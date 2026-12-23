@@ -1,5 +1,12 @@
-version: "0.1.0"
-description: Regra de negocio de heartbeat nao bloqueante para LED de status
+version: "0.2.0"
+description: Padrao de heartbeat nao bloqueante para LED de status, com handle e logica testavel no host
+license: "GPL-3.0-or-later"
+repository: "https://github.com/felipex/esp32-tutorial.git"
 dependencies:
   idf:
     version: ">=6.1"
+  led_driver:
+    version: ">=0.2.0"
+    path: "../led_driver"
+    rules:
+      - if: "target != linux"

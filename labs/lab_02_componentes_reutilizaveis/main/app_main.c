@@ -1,11 +1,13 @@
+#include <stdint.h>
+
 #include "esp_err.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "sdkconfig.h"
 
 #include "board_config.h"
 #include "heartbeat.h"
+#include "led_driver.h"
 
 static const char *TAG = APP_TAG;
 
@@ -13,17 +15,32 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "Lab 02 iniciado: componentes reutilizaveis");
 
-    esp_err_t err = heartbeat_init();
+    const led_driver_config_t led_cfg = LED_DRIVER_DEFAULT_CONFIG();
+    led_driver_handle_t led = NULL;
+    esp_err_t err = led_driver_new(&led_cfg, &led);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Falha ao iniciar heartbeat: %s", esp_err_to_name(err));
+        ESP_LOGE(TAG, "Falha ao criar LED: %s", esp_err_to_name(err));
         return;
     }
 
-    ESP_LOGI(TAG, "Heartbeat configurado: periodo=%d ms, pulso=%d ms, pulsos=%d",
-             CONFIG_HEARTBEAT_PERIOD_MS, CONFIG_HEARTBEAT_PULSE_MS, CONFIG_HEARTBEAT_PULSES);
+    const heartbeat_config_t hb_cfg = HEARTBEAT_DEFAULT_CONFIG();
+    heartbeat_handle_t hb = NULL;
+    err = heartbeat_new(&hb_cfg, led, &hb);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Falha ao criar heartbeat: %s", esp_err_to_name(err));
+        led_driver_delete(led);
+        return;
+    }
 
     while (true) {
-        heartbeat_process();
-        vTaskDelay(pdMS_TO_TICKS(APP_LOOP_INTERVAL_MS));
+        uint32_t wait_ms = 0;
+        err = heartbeat_process(hb, &wait_ms);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "heartbeat_process falhou: %s", esp_err_to_name(err));
+        }
+
+        // Dorme ate a proxima troca do LED; pelo menos 1 tick para nao girar em vazio.
+        TickType_t ticks = pdMS_TO_TICKS(wait_ms);
+        vTaskDelay(ticks > 0 ? ticks : 1);
     }
 }

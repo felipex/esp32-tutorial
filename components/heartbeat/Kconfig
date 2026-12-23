@@ -1,27 +1,28 @@
 menu "Heartbeat"
 
     config HEARTBEAT_PERIOD_MS
-        int "Interval between heartbeat cycles (ms)"
+        int "Duracao de um ciclo do heartbeat (ms)"
         default 2000
         range 200 60000
         help
-            Total duration of one heartbeat cycle. The LED stays off during
-            the remainder of the cycle after all pulses are emitted.
+            Duracao total de um ciclo, usada por HEARTBEAT_DEFAULT_CONFIG().
+            Depois dos pulsos, o LED fica apagado ate o fim do ciclo.
 
     config HEARTBEAT_PULSE_MS
-        int "Duration of each LED pulse (ms)"
+        int "Duracao de cada pulso (ms)"
         default 120
         range 20 2000
         help
-            Time the LED stays on for each short pulse. The off gap between
-            consecutive pulses uses the same duration.
+            Tempo aceso de cada pulso curto. A pausa apagada entre pulsos
+            consecutivos tem a mesma duracao.
 
     config HEARTBEAT_PULSES
-        int "Number of pulses per heartbeat cycle"
+        int "Pulsos por ciclo"
         default 2
         range 1 10
         help
-            Number of short pulses emitted at the start of each cycle.
-            The sum of pulse and gap durations must fit in the cycle period.
+            Quantidade de pulsos no inicio de cada ciclo. A regra
+            2 x pulso x pulsos <= periodo e verificada na compilacao: um
+            valor invalido interrompe o build com erro de _Static_assert.
 
 endmenu
