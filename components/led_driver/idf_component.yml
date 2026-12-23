@@ -1,5 +1,7 @@
-version: "0.1.0"
-description: Driver GPIO basico para LED de status com polaridade configuravel
+version: "0.2.0"
+description: Driver GPIO de LED com handle, polaridade configuravel e multiplas instancias
+license: "GPL-3.0-or-later"
+repository: "https://github.com/felipex/esp32-tutorial.git"
 dependencies:
   idf:
     version: ">=6.1"

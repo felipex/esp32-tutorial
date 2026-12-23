@@ -1,6 +1,7 @@
 # TASK-Lab 02 — Especificação
 
 > **Status:** aprovada — implementada e build validada em `esp32` (2026-12-23)
+> **Revisão 1 (2026-12-23):** aprovada — implementada; build em `esp32` e testes no host (Docker `espressif/idf:v6.1`) validados, sem placa — ver seção "Revisão 1".
 > **Item do roteiro:** `plans/README.md` → Lab 02 — Criação de Componentes Reutilizáveis (`components/`)
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.x
 > **Pasta prevista:** `labs/lab_02_componentes_reutilizaveis/` + componentes em `components/`
@@ -192,3 +193,83 @@ Validação de build: `source ~/.espressif/tools/activate_idf_v6.1.sh && idf.py 
 9. Armadilhas de produção (prefixos de Kconfig, dependências em `REQUIRES`, include público vs privado, GPIO de strapping, polaridade do LED, não alocar na API de processo, versionamento de componentes).
 10. Notas de portabilidade para ESP32-C3/C6/S3/P4.
 11. Referências (documentação oficial ESP-IDF v6.1 sobre build system/components, Kconfig, GPIO, FreeRTOS e Component Manager).
+
+## Revisão 1 — correções e melhorias (aprovada)
+
+Revisão pedida após a conclusão do lab, com todas as melhorias propostas (A–G). Branch: `lab-02-revisao`. Os componentes `led_driver` e `heartbeat` só são usados pelo Lab 02, então a mudança de API não afeta outros labs.
+
+### R1. Correções
+
+1. **Dependências públicas x privadas.** Regra ensinada: `REQUIRES` apenas quando o header **público** inclui o header da dependência; caso contrário, `PRIV_REQUIRES`.
+   - `led_driver`: `REQUIRES esp_driver_gpio` → `PRIV_REQUIRES esp_driver_gpio`. O header público usa `int` para o número do GPIO justamente para não expor `driver/gpio.h`.
+   - `heartbeat`: passa a receber um `led_driver_handle_t` (item F), então `heartbeat.h` inclui `led_driver.h` e `REQUIRES led_driver` fica **justificado**. `PRIV_REQUIRES freertos` sai (é dependência comum do IDF).
+   - `main`: `PRIV_REQUIRES heartbeat led_driver` continua, agora porque o `app_main` cria o LED e o heartbeat. O README remove a justificativa "visibilidade explícita da cadeia".
+2. **`LED_DRIVER_GPIO`**: `range 0 SOC_GPIO_OUT_RANGE_MAX` (33 no ESP32, ajusta-se ao alvo) e help alertando para GPIO6–11 (flash) e pinos de strapping; `led_driver_new()` valida com `GPIO_IS_VALID_OUTPUT_GPIO()` e retorna `ESP_ERR_INVALID_ARG`.
+3. README: `FLASHMODE_DIO`/`FLASHFREQ_40M` explicados como padrões do IDF fixados explicitamente (não "exigência da placa detectada").
+4. Notas de portabilidade: núcleos (ESP32/S3 2 Xtensa; C3 1 RISC-V; C6 1 HP + 1 LP; P4 2 HP + 1 LP) e pinos do USB Serial/JTAG (C3 18/19, C6 12/13, S3 19/20), como no Lab 01.
+5. `app_main`: remove o log de configuração duplicado.
+6. README/`idf_component.yml`: publicação no Registry exige também declarar a dependência entre componentes no manifesto; licença do repositório é **GPL-3.0**.
+
+### R2. Melhorias
+
+**F — API com handle (multi-instância)**, no padrão dos drivers do IDF v6:
+
+```c
+// led_driver.h
+typedef struct led_driver *led_driver_handle_t;
+typedef struct { int gpio_num; bool active_high; } led_driver_config_t;
+#define LED_DRIVER_DEFAULT_CONFIG() { .gpio_num = CONFIG_LED_DRIVER_GPIO, .active_high = <Kconfig> }
+esp_err_t led_driver_new(const led_driver_config_t *cfg, led_driver_handle_t *ret_led);
+esp_err_t led_driver_delete(led_driver_handle_t led);   // apaga o LED e gpio_reset_pin()
+esp_err_t led_driver_set(led_driver_handle_t led, bool on);
+esp_err_t led_driver_on/off/toggle(led_driver_handle_t led);
+esp_err_t led_driver_get_state(led_driver_handle_t led, bool *ret_on);
+
+// heartbeat_pattern.h (lógica pura, sem hardware nem FreeRTOS)
+typedef struct { uint32_t period_ms, pulse_ms, pulses; } heartbeat_config_t;
+#define HEARTBEAT_DEFAULT_CONFIG() { CONFIG_HEARTBEAT_PERIOD_MS, CONFIG_HEARTBEAT_PULSE_MS, CONFIG_HEARTBEAT_PULSES }
+esp_err_t heartbeat_config_validate(const heartbeat_config_t *cfg);
+bool heartbeat_pattern_eval(const heartbeat_config_t *cfg, uint32_t elapsed_ms, uint32_t *ret_ms_to_next);
+
+// heartbeat.h
+typedef struct heartbeat *heartbeat_handle_t;
+esp_err_t heartbeat_new(const heartbeat_config_t *cfg, led_driver_handle_t led, heartbeat_handle_t *ret_hb);
+esp_err_t heartbeat_delete(heartbeat_handle_t hb);       // apaga o LED; o LED pertence a quem o criou
+esp_err_t heartbeat_process(heartbeat_handle_t hb, uint32_t *ret_wait_ms);
+```
+
+- Instâncias alocadas com `calloc` **somente** em `*_new()` (inicialização) e liberadas em `*_delete()`; nada de alocação em `process`/`set`.
+- O Kconfig vira apenas o **valor padrão** via macros `*_DEFAULT_CONFIG()`.
+- Documentar no header: cada handle deve ser usado por uma única task (não thread-safe).
+
+**A — Validação em tempo de compilação**: `_Static_assert(2 * CONFIG_HEARTBEAT_PULSE_MS * CONFIG_HEARTBEAT_PULSES <= CONFIG_HEARTBEAT_PERIOD_MS, ...)` em `heartbeat.c`, para os defaults do Kconfig. `heartbeat_config_validate()` continua checando em runtime configs passadas pelo usuário.
+
+**B — Sem polling**: `heartbeat_process()` devolve em `ret_wait_ms` o tempo até a próxima troca do LED; o `app_main` faz `vTaskDelay()` desse tempo (mínimo 1 tick) em vez de acordar a cada 10 ms. `APP_LOOP_INTERVAL_MS` sai de `board_config.h`. O README compara o número de despertares por ciclo (antes ~200, depois 4–5 por ciclo padrão).
+
+**C — Liberação de recursos**: `heartbeat_delete()` e `led_driver_delete()` (com `gpio_reset_pin()`). O `app_main` libera tudo se a criação falhar no meio.
+
+**D — Versionamento e manifesto**: ambos os componentes vão para `version: "0.2.0"` (API incompatível com 0.1.0; em `0.x` a mudança de MINOR sinaliza quebra), com `license: "GPL-3.0-or-later"`, `repository` do GitHub e, no `heartbeat`, `dependencies: led_driver` com `version: ">=0.2.0"` e `override_path: "../led_driver"` para resolver localmente. Conferir que o `dependencies.lock` do lab é regenerado e versionado.
+
+**E — Kconfig em português**: prompts e help dos menus `LED Driver` e `Heartbeat` traduzidos; README atualizado com os novos nomes de menu.
+
+**G — Teste de unidade no host**: 
+- `heartbeat` compila no target `linux` registrando só `heartbeat_pattern.c` (`if(IDF_TARGET STREQUAL "linux")` no `CMakeLists.txt`), sem `led_driver`.
+- Projeto de teste em `components/heartbeat/test_apps/host/` com Unity testando `heartbeat_pattern_eval()` (início do ciclo, bordas de pulso, intervalo apagado, `ms_to_next`, configs inválidas em `heartbeat_config_validate()`).
+- Execução: `idf.py --preview set-target linux && idf.py build && ./build/heartbeat_host_test.elf`.
+- README do lab ganha a seção "Testes no host"; o `test_apps/host/` ganha um `README.md` curto.
+
+### R3. Arquivos
+
+- `components/led_driver/`: `CMakeLists.txt`, `Kconfig`, `idf_component.yml`, `include/led_driver.h`, `led_driver.c`.
+- `components/heartbeat/`: `CMakeLists.txt`, `Kconfig`, `idf_component.yml`, `include/heartbeat.h`, **novo** `include/heartbeat_pattern.h`, `heartbeat.c`, **novo** `heartbeat_pattern.c`, **novo** `test_apps/host/` (`CMakeLists.txt`, `main/CMakeLists.txt`, `main/test_heartbeat_pattern.c`, `sdkconfig.defaults`, `README.md`).
+- `labs/lab_02_componentes_reutilizaveis/`: `main/app_main.c`, `main/board_config.h`, `main/CMakeLists.txt` (se preciso), `dependencies.lock`, `README.md`.
+- `sdkconfig.defaults` do lab: sem mudança.
+
+### R4. Validação
+
+1. Lab: `rm -rf build sdkconfig && idf.py set-target esp32 && idf.py build` sem warnings; atualizar tamanho do binário no README.
+2. Testar falha do `_Static_assert` com um valor inválido temporário (sem commitar) e registrar a mensagem no README.
+3. Testes no host: build no target `linux` e execução com todos os testes passando; saída registrada no README.
+4. Sem placa: validação apenas de build e teste no host, registrado no README.
+5. Atualizar a linha do Lab 02 em "Progresso" (`plans/README.md`); commit `feat(lab-02): ...` e PR para `main`.
+
