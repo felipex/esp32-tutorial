@@ -1,0 +1,5 @@
+version: "0.1.0"
+description: Driver GPIO basico para LED de status com polaridade configuravel
+dependencies:
+  idf:
+    version: ">=6.1"

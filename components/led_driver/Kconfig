@@ -1,0 +1,19 @@
+menu "LED Driver"
+
+    config LED_DRIVER_GPIO
+        int "GPIO connected to the LED"
+        default 2
+        range 0 39
+        help
+            GPIO used as output to drive the LED (default 2 for the
+            onboard LED on most ESP32 DevKit V1 boards).
+
+    config LED_DRIVER_ACTIVE_HIGH
+        bool "LED is active high"
+        default y
+        help
+            Enable when the LED turns on with a high logic level (LED
+            connected to the GPIO through a resistor to GND). Disable
+            for active-low LEDs connected to 3V3.
+
+endmenu
