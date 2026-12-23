@@ -227,7 +227,7 @@ Em 2026-12-23, com a imagem de `.idf-image`:
 - Disco do runner após o build: 68 GB usados e 77 GB livres.
 - O próprio CI barrou este projeto na primeira execução: o lock ficou desatualizado quando `sys_monitor` entrou na `dev`.
 - Falhas provocadas em cópias temporárias, todas detectadas: lock desatualizado, lock ausente, erro de compilação, teste reprovado e versão divergente.
-- Gravação em placa: pendente.
+- Placa (ESP32-D0WDQ6-V3): o artefato do CI, gravado com `esptool` e `flash_args`, inicia sem erros, e o SHA-256 do log (`55c461cdf97badef…`) é o do `.elf` publicado. O LED não foi conferido visualmente.
 
 ## Armadilhas de produção
 

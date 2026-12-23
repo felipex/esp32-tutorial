@@ -1,6 +1,6 @@
 # TASK-Projeto 1.3 — Especificação
 
-> **Status:** aprovada (opção A da seção 8) — implementada; build local, Docker e GitHub Actions validados em `esp32` (2026-12-23); gravação em placa pendente
+> **Status:** aprovada (opção A da seção 8) — implementada; build local, Docker e GitHub Actions validados em `esp32`; artefato do CI gravado em placa com hash conferido (2026-12-23); LED sem conferência visual
 > **Resumo:** workflow com descoberta automática de projetos, `Dockerfile` com contexto na raiz, verificação de `dependencies.lock`, testes de host e artefatos com checksums; CI verde com 8 firmwares e 3 conjuntos de testes em cerca de 3 minutos, e binários do CI idênticos aos do host
 > **Item do roteiro:** `plans/README.md` → Projeto 1.3 — Ambiente de Build Reprodutível com CI
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.1
