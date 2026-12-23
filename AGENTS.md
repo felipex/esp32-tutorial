@@ -9,7 +9,7 @@ O roteiro oficial (22 labs, 18 projetos) é `plans/README.md`. Ainda não há c�
 - A raiz não é um projeto: rode `idf.py` dentro da pasta do lab/projeto (ou use `idf.py -C <pasta>`).
 - Validação: `idf.py set-target esp32 && idf.py build`. Não há testes, linter nem CI configurados.
 - Um `sdkconfig` existente prevalece sobre `sdkconfig.defaults`: após alterar os defaults, apague o `sdkconfig` gerado (ou rode `set-target` de novo).
-- Não há `.gitignore` na raiz: não versione `build/`, `sdkconfig`, `sdkconfig.old` nem `managed_components/`. `dependencies.lock` é versionado.
+- `.gitignore` na raiz ignora `build/`, `sdkconfig`, `sdkconfig.old` e `managed_components/`. `dependencies.lock` é versionado.
 - Docker é usado apenas nos labs/fluxos de CI.
 
 ## Armadilhas do ESP-IDF v6
@@ -43,6 +43,17 @@ Obrigatório em cada projeto:
 - Explicação de `sdkconfig.defaults` / `menuconfig`
 - Armadilhas de produção
 - Ao final, notas curtas sobre ESP32-C3/C6/S3/P4 quando periférico, pino de strapping, consumo ou API diferirem
+
+## Commits
+- Seguem o formato `<tipo>(escopo): descrição` (em português, imperativo e curto).
+- Tipos:
+  - `feat` — nova funcionalidade (versionamento MINOR)
+  - `fix` — correção de bug (PATCH)
+  - `docs` — mudanças em documentação
+  - `refactor` — refatoração sem mudança de comportamento
+  - `style` — formatação, sem impacto no código
+  - `chore` — tarefas de build e configuração
+  - `perf` — melhorias de performance
 
 ## Fluxo obrigatório (spec → aprovação → implementação)
 1. **Escolher o Lab XX** em `plans/README.md` e ler o item correspondente.
