@@ -3,6 +3,7 @@
 > **Status:** aprovada — implementada e build validada localmente (EIM v6.1) e em Docker (`espressif/idf:v6.1`) em `esp32` (2026-12-23)
 > **Revisão 1 (2026-12-23):** aprovada — implementada; builds no host e no Docker com SHA-256 idênticos, scripts validados, sem placa — ver seção "Revisão 1".
 > **Branch:** `lab-03-ambientes-isolados`
+> **Resumo:** EIM + Docker + `dependencies.lock` + `README.md`, builds local e Docker validados em `esp32` em 2026-12-23; revisão 1 com build reproduzível comprovado host = Docker, imagem por digest, artefatos via BuildKit, cache do Component Manager e `check_env.sh --strict`, validada em 2026-12-23
 > **Item do roteiro:** `plans/README.md` → Lab 03 — Ambientes Isolados (EIM + Docker para Build/CI)
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.x
 > **Pasta prevista:** `labs/lab_03_ambientes_isolados/`

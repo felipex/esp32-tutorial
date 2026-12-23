@@ -1,6 +1,7 @@
 # TASK-Lab 05 — Especificação
 
 > **Status:** aprovada — implementada; build, timers, autoteste, botão e LED validados em placa `esp32` (2026-12-23)
+> **Resumo:** ISRs de GPIO em IRAM + fila, GPTimer × `esp_timer` com medição de intervalo e latência + `README.md`, build, medições, botão e LED validados em placa `esp32` em 2026-12-23
 > **Item do roteiro:** `plans/README.md` → Lab 05 — Interrupções (GPIO ISR) e Timers
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.1
 > **Pasta prevista:** `labs/lab_05_interrupcoes_timers/`
