@@ -1,6 +1,6 @@
 # TASK-Projeto 1.1 — Especificação
 
-> **Status:** aprovada — implementada; testes no host, build em `esp32` e autoteste em placa validados (2026-12-23); medida com botões ou sensores externos sem teste
+> **Status:** aprovada — implementada; testes no host, build em `esp32`, autoteste em placa e medida com botões externos validados (2026-12-23); sensores sem teste
 > **Resumo:** duas entradas com ISR em IRAM + fila, pareamento e estatística de Welford no componente local `medicao` (10 testes Unity no host), autoteste com GPTimer em 100 µs, 10 ms e 100 ms com erro médio de 0 µs em regime + `README.md`
 > **Item do roteiro:** `plans/README.md` → Projeto 1.1 — Cronômetro de Bancada com Eventos e Estatística
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.1

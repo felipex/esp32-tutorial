@@ -227,7 +227,7 @@ O desvio do primeiro lote de 100 µs vem de **uma** medida: a primeira após o b
 
 O desvio zero reflete um sistema ocioso, com gerador e relógio no mesmo cristal. Sinais externos, Wi-Fi e outras ISRs aumentam a variação.
 
-> **Validação:** testes no host, build e autoteste em placa verificados. A medida com botões ou sensores externos **não** foi testada.
+> **Validação:** testes no host, build, autoteste em placa e medida com botões externos verificados em 2026-12-23. O teste com botões foi manual e funcional, sem registro de valores. Sensores **não** foram testados.
 
 ## Armadilhas de produção
 
