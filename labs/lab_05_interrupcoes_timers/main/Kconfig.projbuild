@@ -1,0 +1,37 @@
+menu "Lab 05"
+
+    config LAB05_BOTAO_GPIO
+        int "GPIO do botao (ativo baixo)"
+        default 0
+        range 0 SOC_GPIO_IN_RANGE_MAX
+        help
+            Botao ligado entre o GPIO e o GND. O padrao (GPIO0) e o botao BOOT
+            da DevKit. Use 27 para um botao externo. GPIO34-39 nao tem pull-up
+            interno e exigem um resistor externo para 3V3. Nao use GPIO6-11
+            (flash).
+
+    config LAB05_AUTOTESTE_GPIO
+        int "GPIO do autoteste de latencia"
+        default 18
+        range 0 SOC_GPIO_OUT_RANGE_MAX
+        help
+            Pino configurado como entrada e saida: o firmware gera nele a borda
+            que dispara a propria ISR. Nao ligue nada a este pino.
+
+    config LAB05_BLOQUEIO_MS
+        int "Bloqueio do botao apos um toque (ms)"
+        default 50
+        range 0 500
+        help
+            Bordas do botao recebidas dentro deste tempo apos um toque aceito
+            sao ignoradas pela task. Nao e um debounce completo (ver Lab 06).
+
+    config LAB05_CARGA_ESP_TIMER
+        bool "Simular callback lento de esp_timer"
+        default n
+        help
+            Cria um esp_timer cujo callback ocupa a CPU por 3 ms a cada 100 ms,
+            atrasando todos os outros callbacks de esp_timer. Serve apenas para
+            comparar com o GPTimer no relatorio.
+
+endmenu
