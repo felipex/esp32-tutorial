@@ -2,6 +2,7 @@
 
 > **Status:** aprovada — implementada e build validada em `esp32` (2026-12-23)
 > **Revisão 1 (2026-12-23):** aprovada — implementada e build validada em `esp32` (somente build, sem placa) — ver seção 9.
+> **Resumo:** código + `README.md`, build validado em `esp32` em 2026-12-23; revisão 1 com reset reason, app desc, partições, heap por capacidade, stack watermark e `idf.py size`, build validado em 2026-12-23
 > **Item do roteiro:** `plans/README.md` → Lab 01 — Estrutura de Projeto, Logs e Memória
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.x
 > **Pasta prevista:** `labs/lab_01_estrutura_logs_memoria/`
