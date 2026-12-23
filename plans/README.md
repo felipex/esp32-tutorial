@@ -1,6 +1,22 @@
 # Plano de Aprendizagem — ESP-IDF v6.x (ESP32 Genérico)
 
+> **Critério de conclusão (para cada lab e projeto final):**
+> - Especificação aprovada em `plans/TASK-Lab XX.md` (projetos: `plans/TASK-Projeto X.Y.md`) antes de implementar
+> - Código compilável no ESP-IDF v6.x (`idf.py set-target esp32 && idf.py build`)
+> - `sdkconfig.defaults` (e `partitions.csv`, quando aplicável)
+> - **`README.md` próprio dentro da pasta do exemplo** (objetivo, esquema de pinagem da placa, build, arquitetura/memória, configs e notas multiplataforma)
+
+## Fluxo de cada Lab
+1. Escolher o Lab XX neste roteiro.
+2. Escrever a especificação em `plans/TASK-Lab XX.md` e **aguardar aprovação**.
+3. Só após o "ok", construir `labs/lab_XX_<slug>/` com código, `README.md` detalhado e esquema de pinagem.
+4. Validar o build e então marcar o checkbox e atualizar "Progresso".
+
 Guia de acompanhamento prático para dominar o desenvolvimento profissional com **ESP-IDF v6.x** em C padrão.
+
+## Progresso
+- **Módulo 1:** [x] Lab 01 — concluído (spec aprovada, código + `README.md`, build validado em `esp32` em 2026-12-23)
+
 
 * **Alvo padrão:** ESP32 genérico (`ESP32-D0WD` / DevKit WROOM-32)
 * **Notas de portabilidade:** Sempre que aplicável, documentar diferenças para `ESP32-C3`, `ESP32-C6`, `ESP32-S3` e `ESP32-P4`.
@@ -10,7 +26,7 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 
 ## Módulo 1: Ambiente, Arquitetura e Componentes
 
-* \[ \] **Lab 01 — Estrutura de Projeto, Logs e Memória**
+* \[x\] **Lab 01 — Estrutura de Projeto, Logs e Memória**
   * `CMakeLists.txt`, `sdkconfig.defaults`, níveis de `ESP_LOGx`, inspeção de heap livre e `partitions.csv`.
 * \[ \] **Lab 02 — Criação de Componentes Reutilizáveis (`components/`)**
   * Isolar drivers e regras de negócio com `CMakeLists.txt`, `include/`, `idf_component.yml` e `Kconfig` próprio.
@@ -148,4 +164,5 @@ Requisitos técnicos obrigatórios:
 2. Estruture o projeto de forma modular com `main/app_main.c` e, sempre que fizer sentido, crie um **componente reutilizável** em `components/<nome>/` contendo `CMakeLists.txt`, `include/`, `Kconfig` (se houver parâmetros configuráveis) e `idf_component.yml`.
 3. Não coloque lógica bloqueante em ISRs ou callbacks de evento. Inclua tratamento explícito de erros (`esp_err_t`), logs (`ESP_LOGI`/`ESP_LOGE`) e liberação adequada de recursos.
 4. Explique ao final: (a) a arquitetura de tarefas, núcleos e memória, (b) os ajustes necessários em `sdkconfig.defaults` / `menuconfig`, e (c) armadilhas comuns desse recurso em produção.
+5. Inclua no `README.md` um esquema de pinagem da placa (pino físico, GPIO, periférico e ligação) e aguarde a aprovação da spec em `plans/TASK-Lab XX.md` antes de implementar qualquer código.
 ```

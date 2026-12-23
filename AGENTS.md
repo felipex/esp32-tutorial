@@ -1,44 +1,55 @@
-# AGENTS.md — Guia de Desenvolvimento ESP-IDF v6.x
+# AGENTS.md — Tutoriais ESP-IDF v6.x
 
-## Contexto do Repositório
-Série modular de tutoriais, laboratórios e projetos práticos para desenvolvimento profissional com **ESP-IDF v6.x** em C padrão, acompanhada pelo arquivo `plan.md`.
+Série de labs e projetos em **C** com ESP-IDF v6.x. Alvo padrão: `esp32` (ESP32-D0WD / DevKit WROOM-32).
+O roteiro oficial (22 labs, 18 projetos) é `plans/README.md`. Ainda não há código: `labs/`, `projects/` e `components/` são criados sob demanda.
 
-- **Alvo padrão:** ESP32 genérico (`esp32` / ESP32-D0WD / DevKit WROOM-32).
-- **Notas multiplataforma:** Sempre que um periférico, pino de strapping, consumo ou API variar de forma relevante em **ESP32-C3, ESP32-C6, ESP32-S3 ou ESP32-P4**, adicione uma seção curta comparativa ao final do `README.md` do exemplo.
-- **Gerenciador de ambiente:** ESP-IDF gerenciado localmente via **EIM** (não presumir instalação global fixa; Docker apenas nos labs/fluxos de CI).
+## Ambiente e build
+- ESP-IDF é instalado via **EIM** (v6.1) e `idf.py` **não** está no PATH. Ative no mesmo comando do shell:
+  `source ~/.espressif/tools/activate_idf_v6.1.sh && idf.py build`
+- A raiz não é um projeto: rode `idf.py` dentro da pasta do lab/projeto (ou use `idf.py -C <pasta>`).
+- Validação: `idf.py set-target esp32 && idf.py build`. Não há testes, linter nem CI configurados.
+- Um `sdkconfig` existente prevalece sobre `sdkconfig.defaults`: após alterar os defaults, apague o `sdkconfig` gerado (ou rode `set-target` de novo).
+- Não há `.gitignore` na raiz: não versione `build/`, `sdkconfig`, `sdkconfig.old` nem `managed_components/`. `dependencies.lock` é versionado.
+- Docker é usado apenas nos labs/fluxos de CI.
 
-## Estrutura de Pastas
-- `plan.md` — Checklist oficial dos 22 labs e 18 projetos finais.
-- `labs/lab_XX_<slug>/` — Cada laboratório deve ser um projeto ESP-IDF independente e compilável.
-- `projects/mod_XX_<slug>/` — Projetos finais práticos de cada módulo.
-- `components/<nome>/` — Componentes reutilizáveis (quando compartilhados entre labs/projetos) ou dentro de `<projeto>/components/<nome>/`.
+## Armadilhas do ESP-IDF v6
+- MQTT, cJSON, mDNS e LittleFS não vêm no IDF: declare em `idf_component.yml` (`espressif/mqtt`, `espressif/cjson`, `espressif/mdns`, `joltwallet/littlefs`).
+- `driver/i2c.h`, `driver/twai.h` e `driver/touch_pad.h` ainda existem, mas são legados: não use.
+- Em `REQUIRES`/`PRIV_REQUIRES`, declare o driver específico (`esp_driver_gpio`, `esp_driver_i2c`, …), não o componente `driver`.
+- Na dúvida sobre uma API, confira os headers e `examples/` em `~/.espressif/v6.1/esp-idf`.
 
-Cada projeto de lab ou exemplo **deve obrigatoriamente** conter:
-- `CMakeLists.txt` (raiz) e `main/CMakeLists.txt`
-- `main/app_main.c` e headers de configuração (`include/` ou `main/board_config.h`)
-- `sdkconfig.defaults` (e `partitions.csv` quando houver NVS customizada, LittleFS, OTA ou binários grandes)
-- `idf_component.yml` (se usar componentes do Registry ou locais)
-- **`README.md` obrigatório** (um para cada exemplo, detalhando o funcionamento, build e uso)
+## Estrutura
+- `labs/lab_XX_<slug>/` e `projects/mod_XX_<slug>/`: cada um é um projeto ESP-IDF independente.
+- `components/<nome>/` para código compartilhado, ou `<projeto>/components/<nome>/` se for local. Componentes levam `include/` e, quando fizer sentido, `Kconfig` e `idf_component.yml`.
 
-## Regras Técnicas Obrigatórias
-1. **APIs modernas do ESP-IDF v6.x:** Use exclusivamente drivers e APIs estáveis da série v6.x. Não use headers ou funções *deprecated* das séries v4/v5.
-2. **Modularidade:** Separe lógica de periféricos/protocolos em componentes reutilizáveis contendo `CMakeLists.txt`, `include/`, `Kconfig` (para parâmetros configuráveis) e `idf_component.yml` quando fizer sentido.
-3. **Tempo real e não-bloqueio:** Nunca coloque código bloqueante, logs pesados ou alocação dinâmica dentro de ISRs (`IRAM_ATTR`) ou callbacks de evento. Use filas (`xQueue`), notificações de task ou event groups para despachar processamento.
-4. **Confiabilidade e memória:** Trate explicitamente retornos `esp_err_t` (`ESP_ERROR_CHECK` apenas na inicialização crítica ou tratamento gracioso em runtime), use `ESP_LOGI`/`ESP_LOGW`/`ESP_LOGE` com `TAG` por módulo e libere recursos corretamente.
-5. **Reprodutibilidade:** Documente alterações necessárias de `menuconfig` diretamente em `sdkconfig.defaults`.
-6. **Documentação por exemplo (`README.md`):** Nenhum lab ou projeto é considerado concluído sem o seu próprio `README.md` completo dentro da pasta do exemplo, contendo:
-   - Objetivo e pré-requisitos de hardware/ligações (pinout);
-   - Comandos de build, flash e monitor (`idf.py`);
-   - Arquitetura de tarefas, núcleos (`Core 0`/`Core 1`) e uso de memória;
-   - Explicação das configurações em `sdkconfig.defaults` / `menuconfig`;
-   - Armadilhas comuns em produção e notas para outras variantes da família ESP32.
+Obrigatório em cada projeto:
+- `CMakeLists.txt`, `main/CMakeLists.txt`, `main/app_main.c`
+- headers de configuração (`include/` ou `main/board_config.h`)
+- `sdkconfig.defaults` (toda mudança de `menuconfig` vai aqui)
+- `partitions.csv` se houver NVS customizada, LittleFS, OTA ou binário grande
+- `idf_component.yml` se usar componentes do Registry ou locais
+- `README.md`
 
-## Fluxo de Trabalho do Agente
-Ao receber um pedido para implementar um lab ou projeto:
-1. Consulte o item correspondente no `plan.md`.
-2. Crie a estrutura na pasta correta sem alterar outros labs já concluídos.
-3. Escreva código limpo, comentado apenas onde a intenção não for óbvia.
-4. Gere o **`README.md` específico daquele exemplo** seguindo todos os itens da regra 6.
-5. Se o ambiente ESP-IDF estiver ativo no terminal, valide o build com `idf.py set-target esp32 && idf.py build`.
-6. Ao concluir e validar (incluindo o `README.md`), marque o checkbox correspondente em `plan.md` como `[x]`.
+## Regras de código
+- Apenas APIs estáveis da v6.x; nada deprecated de v4/v5.
+- ISRs (`IRAM_ATTR`) e callbacks de evento: sem bloqueio, log pesado ou alocação dinâmica; despache via fila, notificação ou event group.
+- Trate todo `esp_err_t`: `ESP_ERROR_CHECK` só em inicialização crítica; em runtime, trate o erro. Um `TAG` por módulo; libere recursos.
+- Comente apenas intenção não óbvia.
 
+## README de cada exemplo (em português)
+- Objetivo, hardware e pinout: inclua um **esquema de pinagem da placa** (diagrama ASCII ou tabela pino físico ↔ GPIO ↔ periférico ↔ ligação), destacando alimentação, GND, pinos de strapping e pull-ups
+- Comandos de build, flash e monitor
+- Tarefas, núcleos (Core 0/1) e uso de memória
+- Explicação de `sdkconfig.defaults` / `menuconfig`
+- Armadilhas de produção
+- Ao final, notas curtas sobre ESP32-C3/C6/S3/P4 quando periférico, pino de strapping, consumo ou API diferirem
+
+## Fluxo obrigatório (spec → aprovação → implementação)
+1. **Escolher o Lab XX** em `plans/README.md` e ler o item correspondente.
+2. **Escrever a especificação em `plans/TASK-Lab XX.md`** (XX com dois dígitos, ex.: `plans/TASK-Lab 01.md`) antes de criar qualquer código. A spec deve cobrir: objetivo didático, escopo e não-escopo, hardware e pinout proposto, arquitetura (tasks, núcleos, filas/ISRs), componentes e arquivos previstos, configurações (`sdkconfig.defaults`, `partitions.csv`), plano de validação/build e estrutura do `README.md`.
+3. **Parar e aguardar aprovação explícita do usuário** sobre a spec. Não implementar, não criar a pasta do lab e não marcar o item antes do "ok".
+4. **Construir `labs/lab_XX_<slug>/`** (referido como `labs/Lab XX`) exatamente conforme a spec aprovada, com código e `README.md` detalhado incluindo o esquema de pinagem da placa.
+5. **Validar o build** (`idf.py set-target esp32 && idf.py build`), revisar o `README.md` e só então marcar o checkbox correspondente em `plans/README.md`. Os checkboxes estão escritos como `\[ \]` (viram `\[x\]`) e a seção "Progresso" no topo também deve ser atualizada.
+6. **Não alterar labs/projetos já concluídos** sem pedido explícito. Se a implementação aprovada exigir mudança de escopo, atualize primeiro a spec em `plans/TASK-Lab XX.md` e peça nova aprovação.
+
+Projetos finais (`projects/mod_XX_<slug>/`) seguem o mesmo fluxo, usando `plans/TASK-Projeto X.Y.md` como especificação.
