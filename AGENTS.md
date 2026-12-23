@@ -58,10 +58,13 @@ Obrigatório em cada projeto:
 
 ## Fluxo obrigatório (spec → aprovação → implementação)
 1. **Escolher o Lab XX** em `plans/README.md` e ler o item correspondente.
-2. **Escrever a especificação em `plans/TASK-Lab XX.md`** (XX com dois dígitos, ex.: `plans/TASK-Lab 01.md`) antes de criar qualquer código. A spec deve cobrir: objetivo didático, escopo e não-escopo, hardware e pinout proposto, arquitetura (tasks, núcleos, filas/ISRs), componentes e arquivos previstos, configurações (`sdkconfig.defaults`, `partitions.csv`), plano de validação/build e estrutura do `README.md`.
-3. **Parar e aguardar aprovação explícita do usuário** sobre a spec. Não implementar, não criar a pasta do lab e não marcar o item antes do "ok".
-4. **Construir `labs/lab_XX_<slug>/`** (referido como `labs/Lab XX`) exatamente conforme a spec aprovada, com código e `README.md` detalhado incluindo o esquema de pinagem da placa.
-5. **Validar o build** (`idf.py set-target esp32 && idf.py build`), revisar o `README.md` e só então marcar o checkbox correspondente em `plans/README.md`. Os checkboxes estão escritos como `\[ \]` (viram `\[x\]`) e a seção "Progresso" no topo também deve ser atualizada.
-6. **Não alterar labs/projetos já concluídos** sem pedido explícito. Se a implementação aprovada exigir mudança de escopo, atualize primeiro a spec em `plans/TASK-Lab XX.md` e peça nova aprovação.
+2. **Criar uma branch** para a tarefa/projeto (ex.: `lab-01-estrutura-logs-memoria`) antes de qualquer alteração.
+3. **Escrever a especificação em `plans/TASK-Lab XX.md`** (XX com dois dígitos, ex.: `plans/TASK-Lab 01.md`) antes de criar qualquer código. A spec deve cobrir: objetivo didático, escopo e não-escopo, hardware e pinout proposto, arquitetura (tasks, núcleos, filas/ISRs), componentes e arquivos previstos, configurações (`sdkconfig.defaults`, `partitions.csv`), plano de validação/build e estrutura do `README.md`.
+4. **Parar e aguardar aprovação explícita do usuário** sobre a spec. Não implementar, não criar a pasta do lab e não marcar o item antes do "ok".
+5. **Construir `labs/lab_XX_<slug>/`** (referido como `labs/Lab XX`) exatamente conforme a spec aprovada, com código e `README.md` detalhado incluindo o esquema de pinagem da placa.
+6. **Validar o build** (`idf.py set-target esp32 && idf.py build`), revisar o `README.md` e só então marcar o checkbox correspondente em `plans/README.md`. Os checkboxes estão escritos como `\[ \]` (viram `\[x\]`) e a seção "Progresso" no topo também deve ser atualizada.
+7. **Fazer commit** seguindo a convenção e **abrir um pull request** para `main`; aguardar a confirmação do PR (revisão/merge).
+8. **Após a confirmação do PR, pedir ao usuário para apagar a branch** (local e remota).
+9. **Não alterar labs/projetos já concluídos** sem pedido explícito. Se a implementação aprovada exigir mudança de escopo, atualize primeiro a spec em `plans/TASK-Lab XX.md` e peça nova aprovação.
 
 Projetos finais (`projects/mod_XX_<slug>/`) seguem o mesmo fluxo, usando `plans/TASK-Projeto X.Y.md` como especificação.
