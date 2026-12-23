@@ -1,0 +1,10 @@
+menu "Projeto 1.2"
+
+    config PROJ12_CARGAS
+        bool "Criar as cargas de demonstracao"
+        default y
+        help
+            Cria tasks que consomem CPU, stack e heap de forma conhecida.
+            Desmarque para ver o relatorio do sistema em repouso.
+
+endmenu
