@@ -37,7 +37,7 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 
 ### Projetos Finais — Módulo 1
 
-* \[ \] **Projeto 1.1 — Cronômetro de Bancada com Eventos e Estatística**
+* \[x\] **Projeto 1.1 — Cronômetro de Bancada com Eventos e Estatística**
   * `esp_timer` / `GPTimer` + interrupções externas (`GPIO ISR` + `IRAM_ATTR`) em dois pinos (início e fim), enviando leituras em µs via `xQueue` para uma *task* no Core 1 calcular média, desvio padrão e exibir via `ESP_LOG`.
 * \[x\] **Projeto 1.2 — Monitor de Saúde do Sistema (Componente Reutilizável)**
   * Componente `components/sys_monitor/` com `Kconfig` próprio rodando em baixa prioridade para reportar heap livre, *high watermark* de *stack* de cada tarefa e uso aproximado de CPU.

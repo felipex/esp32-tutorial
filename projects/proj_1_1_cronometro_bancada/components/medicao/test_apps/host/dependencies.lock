@@ -1,0 +1,10 @@
+dependencies:
+  idf:
+    source:
+      type: idf
+    version: 6.1.0
+direct_dependencies:
+- idf
+manifest_hash: 1973e2e91eb2b639366fd2910edefd64f4572a25fd48022c81ae5a7c6c82b42e
+target: linux
+version: 3.0.0
