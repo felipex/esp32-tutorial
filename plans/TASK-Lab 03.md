@@ -1,6 +1,7 @@
 # TASK-Lab 03 — Especificação
 
 > **Status:** aprovada — implementada e build validada localmente (EIM v6.1) e em Docker (`espressif/idf:v6.1`) em `esp32` (2026-12-23)
+> **Revisão 1 (2026-12-23):** aprovada — implementada; builds no host e no Docker com SHA-256 idênticos, scripts validados, sem placa — ver seção "Revisão 1".
 > **Branch:** `lab-03-ambientes-isolados`
 > **Item do roteiro:** `plans/README.md` → Lab 03 — Ambientes Isolados (EIM + Docker para Build/CI)
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.x
@@ -226,3 +227,64 @@ Após alterar `main/idf_component.yml` ou o target, regenerar o lock localmente 
 11. Armadilhas de produção: `latest` em imagens, divergência `.idf-version` vs EIM vs Docker, lock sem revisão/por target, `sdkconfig` do host no contexto Docker, falta de `dependencies.lock` no contexto, rede/registry em CI, cache/`managed_components`, permissões de serial no container, mudanças de versão do EIM sem atualizar lock/imagem.
 12. Notas de portabilidade para ESP32-C3/C6/S3/P4 e host Linux/macOS/Windows.
 13. Referências (documentação oficial ESP-IDF v6.1 sobre EIM, Component Manager, `dependencies.lock`, Docker image `espressif/idf`, Dockerfile e boas práticas de CI).
+
+## Revisão 1 — correções e melhorias (aprovada)
+
+Revisão pedida após a conclusão do lab, com todas as melhorias propostas (A–F). Branch: `lab-03-revisao`. Os itens B, C e D antecipam blocos do Projeto 1.3: lá eles serão apenas orquestrados num workflow de GitHub Actions.
+
+**Experimento prévio (2026-12-23):** com `CONFIG_APP_REPRODUCIBLE_BUILD=y` e `PROJECT_VER` fixo, o `.bin` gerado no host (EIM) e no Docker (`espressif/idf:v6.1`) teve o **mesmo SHA-256**. Sem essas opções, os binários diferem (data/hora do build e versão vinda do `git describe`, que não existe no contexto Docker porque `.git/` está no `.dockerignore`).
+
+### R1. Correções
+
+1. **Reprodutibilidade real** — resolvida pelo item A.
+2. **`check_env.sh`**: a comparação de versão passa a usar regex com fim delimitado (`ESP-IDF v6\.1([^0-9.]|$)`), para não aceitar `v6.10`.
+3. **`docker run` de desenvolvimento**: usar a imagem oficial (`espressif/idf` do `.idf-image`) com `-u "$(id -u):$(id -g)" -e HOME=/tmp`, para que `build/` não fique com dono `root` no host.
+4. **Serial no container**: `--group-add "$(stat -c %g /dev/ttyUSB0)"` (GID do host) no lugar de `--group-add dialout`.
+5. **README**: GPIO5 nos pinos de strapping; `/dev/ttyACM0` só nas notas de portabilidade; DIO/40 MHz explicados como padrões do IDF fixados explicitamente; imagem `espressif/idf:v6.1` é multi-arquitetura (`linux/amd64` e `linux/arm64`), sem necessidade de `--platform` em Mac ARM; notas de núcleos como nos Labs 01/02.
+6. **`demo_cjson()`**: parsear o literal direto com `cJSON_Parse()` (sem `malloc`/`memcpy`) e usar `valueint`.
+
+### R2. Melhorias
+
+**A — Build reproduzível comprovado**
+- `sdkconfig.defaults`: `CONFIG_APP_REPRODUCIBLE_BUILD=y` (remove data, hora e caminhos absolutos do binário; seleciona `COMPILER_HIDE_PATHS_MACROS`).
+- `CMakeLists.txt`: `set(PROJECT_VER "1.1.0")` antes do `include(project.cmake)`.
+- Novo `scripts/compare_builds.sh`: compila no host (exige ambiente EIM ativo), extrai os artefatos do Docker (item B) e compara o SHA-256 de app, bootloader e tabela de partições. Imprime a tabela de hashes e sai com código ≠ 0 se algum diferir.
+
+**B — Artefatos via BuildKit**
+- `Dockerfile` multi-stage: estágio `build` (como hoje) e estágio final `artifacts` (`FROM scratch`) só com `lab_03_ambientes_isolados.bin`, `.elf`, `bootloader.bin`, `partition-table.bin`, `flash_args` e `flasher_args.json` (`flash_args` acrescentado na implementação, para gravar com `esptool write-flash @flash_args`).
+- `scripts/docker_build.sh`: `docker build --target artifacts --output type=local,dest=out/ .`; opção `--image` mantém o comportamento antigo (gerar a imagem `lab03-esp-idf:<versão>`).
+- `out/` entra no `.gitignore` da raiz e no `.dockerignore`.
+- README mostra como gravar a partir de `out/` com `esptool.py` / `idf.py` e `flasher_args.json`.
+
+**C — Imagem fixada por digest**
+- Novo `.idf-image` com `espressif/idf:v6.1@sha256:81893c71bb5e570088901f21def8684c25cd2a9020281bd01b843a7655edb18c` (digest do índice multi-arquitetura).
+- `Dockerfile`: `ARG IDF_IMAGE` (default = conteúdo do `.idf-image`) no lugar de `ARG IDF_VERSION`.
+- `docker_build.sh`: lê `.idf-image` por padrão; `DOCKER_IDF_VERSION`/argumento continuam funcionando para projetos legados (gera `espressif/idf:<versão>` sem digest e avisa).
+- `check_env.sh`: confere que a tag do `.idf-image` corresponde ao `.idf-version`.
+- README explica tag x digest e como atualizar o digest (`docker buildx imagetools inspect`).
+
+**D — Modo estrito para CI**
+- `check_env.sh --strict`: além das checagens atuais, roda `idf.py reconfigure` (o Component Manager reescreve o lock se o manifesto mudou) e falha com `git diff --exit-code -- dependencies.lock` se o lock não estiver atualizado/commitado.
+
+**E — Cache do Component Manager no Docker**
+- `Dockerfile`: `ENV IDF_COMPONENT_CACHE_PATH=/opt/component-cache` e `RUN --mount=type=cache,target=/opt/component-cache ...` no build, para não baixar o `espressif/cjson` a cada build.
+- README: requisito de BuildKit (padrão no Docker Engine 23+), e o que acontece sem rede/cache.
+
+**F — App mostra reprodutibilidade e identidade**
+- `log_environment()` passa a mostrar se o build é reproduzível (`CONFIG_APP_REPRODUCIBLE_BUILD`), a versão `1.1.0` e o SHA-256 do ELF (`esp_app_get_elf_sha256`), como no Lab 01; data/hora aparecem como "omitidas (build reproduzivel)".
+
+### R3. Arquivos
+
+- `labs/lab_03_ambientes_isolados/`: `CMakeLists.txt`, `sdkconfig.defaults`, `Dockerfile`, `.dockerignore`, **novo** `.idf-image`, `scripts/check_env.sh`, `scripts/docker_build.sh`, **novo** `scripts/compare_builds.sh`, `main/app_main.c`, `main/board_config.h` (se preciso), `README.md`.
+- `.gitignore` da raiz: `out/`.
+- `dependencies.lock`: deve continuar idêntico (manifesto não muda); conferir.
+
+### R4. Validação
+
+1. Build local limpo (`rm -rf build sdkconfig && idf.py set-target esp32 && idf.py build`) sem warnings.
+2. `./scripts/check_env.sh` e `./scripts/check_env.sh --strict` passando; simular lock desatualizado (alterar o manifesto temporariamente) e ver o `--strict` falhar.
+3. `./scripts/docker_build.sh` gerando `out/` com os 6 artefatos; segundo build reaproveitando o cache (sem novo download do `cjson`).
+4. `./scripts/compare_builds.sh` com todos os hashes iguais; registrar os hashes no README.
+5. Sem placa: validação só de build/scripts, registrada no README.
+6. Atualizar a linha do Lab 03 em "Progresso" (`plans/README.md`); commit `feat(lab-03): ...` e PR para `main`.
+
