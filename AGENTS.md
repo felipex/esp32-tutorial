@@ -58,13 +58,20 @@ Obrigatório em cada projeto:
 
 ## Fluxo obrigatório (spec → aprovação → implementação)
 1. **Escolher o Lab XX** em `plans/README.md` e ler o item correspondente.
-2. **Criar uma branch** para a tarefa/projeto (ex.: `lab-01-estrutura-logs-memoria`) antes de qualquer alteração.
+2. **Criar uma branch a partir da `dev`** para a tarefa/projeto (ex.: `lab-01-estrutura-logs-memoria`) antes de qualquer alteração.
 3. **Escrever a especificação em `plans/TASK-Lab XX.md`** (XX com dois dígitos, ex.: `plans/TASK-Lab 01.md`) antes de criar qualquer código. A spec deve cobrir: objetivo didático, escopo e não-escopo, hardware e pinout proposto, arquitetura (tasks, núcleos, filas/ISRs), componentes e arquivos previstos, configurações (`sdkconfig.defaults`, `partitions.csv`), plano de validação/build e estrutura do `README.md`.
 4. **Parar e aguardar aprovação explícita do usuário** sobre a spec. Não implementar, não criar a pasta do lab e não marcar o item antes do "ok".
 5. **Construir `labs/lab_XX_<slug>/`** (referido como `labs/Lab XX`) exatamente conforme a spec aprovada, com código e `README.md` detalhado incluindo o esquema de pinagem da placa.
 6. **Validar o build** (`idf.py set-target esp32 && idf.py build`), revisar o `README.md` e só então marcar o checkbox correspondente em `plans/README.md`. Os checkboxes estão escritos como `\[ \]` (viram `\[x\]`) e a seção "Progresso" no topo também deve ser atualizada.
-7. **Fazer commit** seguindo a convenção e **abrir um pull request** para `main`; aguardar a confirmação do PR (revisão/merge).
-8. **Após a confirmação do PR, pedir ao usuário para apagar a branch** (local e remota).
+7. **Fazer commit** seguindo a convenção e **abrir um pull request** para `dev` (`gh pr create --base dev`); aguardar a confirmação do PR (revisão/merge).
+8. **Após a confirmação do PR, pedir ao usuário para apagar a branch** (local e remota) e, se a tarefa usou um worktree, removê-lo (`git worktree remove <pasta>`).
 9. **Não alterar labs/projetos já concluídos** sem pedido explícito. Se a implementação aprovada exigir mudança de escopo, atualize primeiro a spec em `plans/TASK-Lab XX.md` e peça nova aprovação.
 
 Projetos finais (`projects/proj_X_Y_<slug>/`) seguem o mesmo fluxo, usando `plans/TASK-Projeto X.Y.md` como especificação.
+
+## Branches e trabalho em paralelo
+- `main` recebe apenas versões integradas; `dev` integra os labs/projetos concluídos. Toda branch de tarefa sai da `dev` e volta para ela por PR.
+- **Promoção `dev` → `main`**: quando o usuário pedir (ex.: um conjunto de labs pronto), abrir `gh pr create --base main --head dev`. Esse PR é mergeado com **merge commit**, nunca *squash* ou *rebase*, para `dev` e `main` não divergirem.
+- **Tarefas simultâneas** usam um `git worktree` por branch, dentro de `worktree/` na raiz do repositório (ignorada pelo `.gitignore`): `git worktree add worktree/esp32-tutorial-lab04 -b lab-04-<slug> dev`. Cada worktree tem sua própria sessão e seu próprio `build/`; o ESP-IDF do EIM é compartilhado. Buscas (`grep`, `find`) na raiz devem excluir `worktree/`, que contém cópias completas do repositório.
+- Em tarefas paralelas, a seção "Progresso" e os checkboxes de `plans/README.md` costumam conflitar: quem fizer o merge por último na `dev` atualiza a branch (`git merge dev`) e resolve o conflito mantendo as duas linhas.
+- Antes de criar componentes compartilhados em `components/` em tarefas paralelas, confira se outra branch aberta já usa o mesmo nome.
