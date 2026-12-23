@@ -169,17 +169,17 @@ Build para `esp32` com ESP-IDF v6.1:
 | Dados da fila (heap) | 384 bytes (16 × 24) |
 | Dados do ring buffer (heap) | 768 bytes |
 
-Menor stack livre observada no QEMU:
+Menor stack livre observada na placa, em 60 s de execução:
 
 | Task | Stack | Livre mínima |
 |---|---|---|
-| `sensor` | 3072 | 2496 |
+| `sensor` | 3072 | 2528 |
 | `processa` | 4096 | 3220 |
-| `relatorio` | 4096 | 3368 |
-| `net_tx` | 4096 | 3388 |
+| `relatorio` | 4096 | 3176 |
+| `net_tx` | 4096 | 3196 |
 | `link_sim` | 3072 | 2384 |
 
-Há sobra, mas confira na placa e exercite os caminhos de erro antes de reduzir. Depois da largada, o código do lab não aloca memória.
+Há sobra, mas exercite os caminhos de erro antes de reduzir. Depois da largada, o código do lab não aloca memória.
 
 ## `sdkconfig.defaults` e `menuconfig`
 
@@ -197,7 +197,7 @@ Os parâmetros do pipeline ficam em `main/board_config.h`.
 
 ## Resultado esperado no monitor
 
-Trechos de uma execução real no **QEMU**. O lab ainda não foi testado em placa; lá os instantes serão um pouco diferentes.
+Trechos de uma execução no **QEMU**. Em uma placa ESP32-D0WDQ6-V3, o comportamento e as contagens de descarte foram os mesmos (6 quadros na primeira queda e 4 na segunda); só os instantes mudam.
 
 **1. Enlace ativo:** um quadro a cada 500 ms, sem descartes.
 

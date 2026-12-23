@@ -1,6 +1,6 @@
 # TASK-Lab 04 — Especificação
 
-> **Status:** aprovada — implementada; build validado em `esp32` e `esp32c3` e execução validada no QEMU (2026-12-23). Teste em placa pendente.
+> **Status:** aprovada — implementada; build validado em `esp32` e `esp32c3` e execução validada no QEMU e em placa ESP32-D0WDQ6-V3 (2026-12-23).
 > **Item do roteiro:** `plans/README.md` → Lab 04 — FreeRTOS na Prática (Multitarefa e IPC)
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.1
 > **Branch:** `lab-04-freertos-ipc` (a partir da `dev`)
