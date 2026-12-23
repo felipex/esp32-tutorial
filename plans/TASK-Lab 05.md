@@ -1,6 +1,6 @@
 # TASK-Lab 05 — Especificação
 
-> **Status:** aprovada — implementada; build, timers e autoteste validados em `esp32` (2026-12-23); botão e LED sem teste físico
+> **Status:** aprovada — implementada; build, timers, autoteste, botão e LED validados em placa `esp32` (2026-12-23)
 > **Item do roteiro:** `plans/README.md` → Lab 05 — Interrupções (GPIO ISR) e Timers
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.1
 > **Pasta prevista:** `labs/lab_05_interrupcoes_timers/`

@@ -200,9 +200,9 @@ I (10306) LAB05: Eventos perdidos (fila cheia): 0
 
 No primeiro relatório, o máximo de borda → ISR foi de cerca de 23 µs. A causa provável é a primeira execução de código que ainda não estava na cache da flash.
 
-A cada toque no BOOT, o LED deve acender por 200 ms e aparecer uma linha `EVENTOS: Toque N em ...`.
+A cada toque no BOOT, o LED acende por 200 ms e aparece uma linha `EVENTOS: Toque N em ...`.
 
-> **Validação:** build, inicialização, timers e autoteste foram verificados na placa. O toque no botão e o LED **não** foram testados fisicamente.
+> **Validação:** build, inicialização, timers, autoteste, botão BOOT e LED foram verificados na placa em 2026-12-23.
 
 ### Experimentos
 
