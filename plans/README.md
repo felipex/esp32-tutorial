@@ -19,7 +19,9 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
   - [x] Lab 01 — concluído (spec aprovada, código + `README.md`, build validado em `esp32` em 2026-12-23; revisão 1 com reset reason, app desc, partições, heap por capacidade, stack watermark e `idf.py size`, build validado em 2026-12-23)
   - [x] Lab 02 — concluído (spec aprovada, componentes `led_driver`/`heartbeat` + `README.md`, build validado em `esp32` em 2026-12-23; revisão 1 com API por handle, `REQUIRES`/`PRIV_REQUIRES` corrigidos, `_Static_assert`, laço sem polling, componentes v0.2.0 e testes Unity no host, validada em 2026-12-23)
   - [x] Lab 03 — concluído (spec aprovada, EIM + Docker + `dependencies.lock` + `README.md`, builds local e Docker validados em `esp32` em 2026-12-23; revisão 1 com build reproduzível comprovado host = Docker, imagem por digest, artefatos via BuildKit, cache do Component Manager e `check_env.sh --strict`, validada em 2026-12-23)
-  - [ ] Lab 04 · [ ] Lab 05 · [ ] Projeto 1.1 · [ ] Projeto 1.2 · [ ] Projeto 1.3
+  - [x] Lab 04 — concluído (spec aprovada, pipeline com fila, ring buffer, mutex, semáforo de contagem e event group + `README.md`, build validado em `esp32` e `esp32c3` e execução validada no QEMU e em placa em 2026-12-23)
+  - [x] Lab 05 — concluído (spec aprovada, ISRs de GPIO em IRAM + fila, GPTimer × `esp_timer` com medição de intervalo e latência + `README.md`, build, medições, botão e LED validados em placa `esp32` em 2026-12-23)
+  - [ ] Projeto 1.1 · [ ] Projeto 1.2 · [ ] Projeto 1.3
 - **Módulo 2:** [ ] Lab 06 · [ ] Lab 07 · [ ] Lab 08 · [ ] Lab 09 · [ ] Lab 10 · [ ] Projeto 2.1 · [ ] Projeto 2.2 · [ ] Projeto 2.3
 - **Módulo 3:** [ ] Lab 11 · [ ] Lab 12 · [ ] Projeto 3.1 · [ ] Projeto 3.2 · [ ] Projeto 3.3
 - **Módulo 4:** [ ] Lab 13 · [ ] Lab 14 · [ ] Lab 15 · [ ] Lab 16 · [ ] Projeto 4.1 · [ ] Projeto 4.2 · [ ] Projeto 4.3
@@ -43,9 +45,9 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
   * Isolar drivers e regras de negócio com `CMakeLists.txt`, `include/`, `idf_component.yml` e `Kconfig` próprio.
 * \[x\] **Lab 03 — Ambientes Isolados (EIM + Docker para Build/CI)**
   * Travar versões no EIM, versionar `dependencies.lock` e criar `Dockerfile` mínimo para CI/projetos legados.
-* \[ \] **Lab 04 — FreeRTOS na Prática (Multitarefa e IPC)**
+* \[x\] **Lab 04 — FreeRTOS na Prática (Multitarefa e IPC)**
   * `xTaskCreatePinnedToCore` (Core 0: rádio/rede, Core 1: aplicação/UI), `xQueue`, `Mutex`, `Semaphore`, `EventGroups` e `Ring Buffers`.
-* \[ \] **Lab 05 — Interrupções (GPIO ISR) e Timers**
+* \[x\] **Lab 05 — Interrupções (GPIO ISR) e Timers**
   * Tratamento rápido em `IRAM_ATTR` despachando para *tasks*, junto com `esp_timer` e `GPTimer`.
 
 ### Projetos Finais — Módulo 1

@@ -9,7 +9,7 @@ As regras do projeto (ambiente, armadilhas do ESP-IDF v6, estrutura obrigatória
 ## Complementos ao AGENTS.md
 
 ### Estado atual
-- Labs 01–03 estão concluídos (ver "Progresso" em `plans/README.md`). O próximo item do roteiro é o Lab 04 (FreeRTOS/IPC).
+- Labs 01–05 estão concluídos (ver "Progresso" em `plans/README.md`). O próximo item do roteiro é o Projeto 1.1 (cronômetro de bancada).
 - Specs aprovadas ficam em `plans/TASK-Lab XX.md`. Use as specs e os labs já existentes como referência de tom, nível de detalhe e estrutura de README.
 - Todo o conteúdo (specs, README, logs, mensagens de commit) é escrito em português.
 
