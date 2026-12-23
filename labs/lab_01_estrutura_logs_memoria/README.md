@@ -217,3 +217,10 @@ Os valores exatos de heap e endereços variam entre builds e revisões do IDF; o
 - **Número de núcleos**: ESP32/S3 têm 2 núcleos; C3/C6/P4 têm 1 núcleo (P4 é RISC-V dual-core em versões específicas, sem Wi-Fi). A afinidade padrão da task `main` e a arquitetura de tarefas devem ser revistas.
 - **Memória**: o total de DRAM/heap varia bastante entre variantes (C3 tem menos SRAM interna); os números exibidos pelo lab mudam, mas a API `heap_caps_get_info` é a mesma.
 - **Pinos**: a pinagem física da DevKit não é transferível; consulte o datasheet da placa e evite pinos de strapping específicos de cada chip.
+
+## Referências
+
+- [ESP-IDF v6.1 — Logging library](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32/api-reference/system/log.html)
+- [ESP-IDF v6.1 — Heap Memory Allocation](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32/api-reference/system/mem_alloc.html)
+- [ESP-IDF v6.1 — Partition Tables](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32/api-guides/partition-tables.html)
+- [ESP-IDF v6.1 — System API (`esp_chip_info`, informações do sistema)](https://docs.espressif.com/projects/esp-idf/en/v6.1/esp32/api-reference/system/system.html)
