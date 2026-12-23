@@ -72,6 +72,6 @@ Projetos finais (`projects/proj_X_Y_<slug>/`) seguem o mesmo fluxo, usando `plan
 ## Branches e trabalho em paralelo
 - `main` recebe apenas versões integradas; `dev` integra os labs/projetos concluídos. Toda branch de tarefa sai da `dev` e volta para ela por PR.
 - **Promoção `dev` → `main`**: quando o usuário pedir (ex.: um conjunto de labs pronto), abrir `gh pr create --base main --head dev`. Esse PR é mergeado com **merge commit**, nunca *squash* ou *rebase*, para `dev` e `main` não divergirem.
-- **Tarefas simultâneas** usam um `git worktree` por branch, em pastas irmãs do repositório: `git worktree add ../esp32-tutorial-lab04 -b lab-04-<slug> dev`. Cada worktree tem sua própria sessão e seu próprio `build/`; o ESP-IDF do EIM é compartilhado.
+- **Tarefas simultâneas** usam um `git worktree` por branch, dentro de `worktree/` na raiz do repositório (ignorada pelo `.gitignore`): `git worktree add worktree/esp32-tutorial-lab04 -b lab-04-<slug> dev`. Cada worktree tem sua própria sessão e seu próprio `build/`; o ESP-IDF do EIM é compartilhado. Buscas (`grep`, `find`) na raiz devem excluir `worktree/`, que contém cópias completas do repositório.
 - Em tarefas paralelas, a seção "Progresso" e os checkboxes de `plans/README.md` costumam conflitar: quem fizer o merge por último na `dev` atualiza a branch (`git merge dev`) e resolve o conflito mantendo as duas linhas.
 - Antes de criar componentes compartilhados em `components/` em tarefas paralelas, confira se outra branch aberta já usa o mesmo nome.
