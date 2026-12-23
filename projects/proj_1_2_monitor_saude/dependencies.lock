@@ -1,0 +1,17 @@
+dependencies:
+  idf:
+    source:
+      type: idf
+    version: 6.1.0
+  led_driver:
+    dependencies: []
+    source:
+      path: ../../components/led_driver
+      type: local
+    version: 0.2.0
+direct_dependencies:
+- idf
+- led_driver
+manifest_hash: 87d1fc4f90ed5ddcfa8d643af15e08b514e8bf6cf353636e08d447d1e6e7cac7
+target: esp32
+version: 3.0.0

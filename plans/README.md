@@ -39,7 +39,7 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 
 * \[ \] **Projeto 1.1 — Cronômetro de Bancada com Eventos e Estatística**
   * `esp_timer` / `GPTimer` + interrupções externas (`GPIO ISR` + `IRAM_ATTR`) em dois pinos (início e fim), enviando leituras em µs via `xQueue` para uma *task* no Core 1 calcular média, desvio padrão e exibir via `ESP_LOG`.
-* \[ \] **Projeto 1.2 — Monitor de Saúde do Sistema (Componente Reutilizável)**
+* \[x\] **Projeto 1.2 — Monitor de Saúde do Sistema (Componente Reutilizável)**
   * Componente `components/sys_monitor/` com `Kconfig` próprio rodando em baixa prioridade para reportar heap livre, *high watermark* de *stack* de cada tarefa e uso aproximado de CPU.
 * \[ \] **Projeto 1.3 — Ambiente de Build Reprodutível com CI**
   * Vai além do Lab 03: workflow de **GitHub Actions** que compila labs/projetos em matriz (`espressif/idf` com versão fixada em `.idf-version`), contexto de `docker build` na raiz do repositório para incluir `components/` compartilhados, verificação de `dependencies.lock` atualizado e publicação dos binários como artefatos.
