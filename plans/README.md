@@ -16,7 +16,7 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 
 ## Progresso
 - **Módulo 1:**
-  - [x] Lab 01 — concluído (spec aprovada, código + `README.md`, build validado em `esp32` em 2026-12-23)
+  - [x] Lab 01 — concluído (spec aprovada, código + `README.md`, build validado em `esp32` em 2026-12-23; revisão 1 com reset reason, app desc, partições, heap por capacidade, stack watermark e `idf.py size`, build validado em 2026-12-23)
   - [x] Lab 02 — concluído (spec aprovada, componentes `led_driver`/`heartbeat` + `README.md`, build validado em `esp32` em 2026-12-23)
   - [x] Lab 03 — concluído (spec aprovada, EIM + Docker + `dependencies.lock` + `README.md`, builds local e Docker validados em `esp32` em 2026-12-23)
   - [ ] Lab 04 · [ ] Lab 05 · [ ] Projeto 1.1 · [ ] Projeto 1.2 · [ ] Projeto 1.3
