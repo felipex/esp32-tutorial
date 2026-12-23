@@ -1,0 +1,109 @@
+name: build
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um novo push no mesmo PR cancela a execucao anterior; em dev/main, todas terminam.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  SCRIPTS: projects/proj_1_3_build_ci/scripts
+
+jobs:
+  preparar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      projetos: ${{ steps.listar.outputs.projetos }}
+      testes: ${{ steps.listar.outputs.testes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Conferir versoes do ESP-IDF
+        run: '"$SCRIPTS/conferir_versoes.sh"'
+      - name: Listar projetos e testes
+        id: listar
+        run: |
+          projetos="$("$SCRIPTS/listar_projetos.sh")"
+          testes="$("$SCRIPTS/listar_projetos.sh" --testes)"
+          echo "projetos=$projetos" | tee -a "$GITHUB_OUTPUT"
+          echo "testes=$testes" | tee -a "$GITHUB_OUTPUT"
+
+  firmware:
+    needs: preparar
+    name: firmware (${{ matrix.projeto }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        projeto: ${{ fromJSON(needs.preparar.outputs.projetos) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar
+        id: compilar
+        env:
+          PROJETO: ${{ matrix.projeto }}
+          COMMIT_BRANCH: ${{ github.event.pull_request.head.sha }}
+        run: |
+          "$SCRIPTS/build_docker.sh" "$PROJETO"
+          echo "nome=$(basename "$PROJETO")" >> "$GITHUB_OUTPUT"
+      - name: Espaco em disco
+        if: always()
+        run: df -h /
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.compilar.outputs.nome }}
+          path: out/${{ steps.compilar.outputs.nome }}/
+          if-no-files-found: error
+          retention-days: 14
+
+  testes-host:
+    needs: preparar
+    # Uma matriz vazia e erro no GitHub Actions.
+    if: needs.preparar.outputs.testes != '[]'
+    name: testes (${{ matrix.teste }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        teste: ${{ fromJSON(needs.preparar.outputs.testes) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar e executar
+        env:
+          TESTE: ${{ matrix.teste }}
+        run: '"$SCRIPTS/testar_host.sh" "$TESTE"'
+
+  # Nome estavel para usar como check obrigatorio: os da matriz mudam com os projetos.
+  ci-ok:
+    needs: [preparar, firmware, testes-host]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Conferir resultados
+        env:
+          PREPARAR: ${{ needs.preparar.result }}
+          FIRMWARE: ${{ needs.firmware.result }}
+          TESTES: ${{ needs.testes-host.result }}
+          LISTA_TESTES: ${{ needs.preparar.outputs.testes }}
+        run: |
+          echo "preparar=$PREPARAR firmware=$FIRMWARE testes=$TESTES"
+          [[ "$PREPARAR" == success && "$FIRMWARE" == success ]]
+          [[ "$TESTES" == success || ( "$TESTES" == skipped && "$LISTA_TESTES" == '[]' ) ]]

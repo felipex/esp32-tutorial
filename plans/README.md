@@ -10,26 +10,11 @@
 1. Escolher o Lab XX neste roteiro.
 2. Escrever a especificação em `plans/TASK-Lab XX.md` e **aguardar aprovação**.
 3. Só após o "ok", construir `labs/lab_XX_<slug>/` com código, `README.md` detalhado e esquema de pinagem.
-4. Validar o build e então marcar o checkbox e atualizar "Progresso".
+4. Validar o build e então marcar o checkbox do item e registrar o resultado em "Status" e "Resumo" na spec.
 
 Guia de acompanhamento prático para dominar o desenvolvimento profissional com **ESP-IDF v6.x** em C padrão.
 
-## Progresso
-- **Módulo 1:**
-  - [x] Lab 01 — concluído (spec aprovada, código + `README.md`, build validado em `esp32` em 2026-12-23; revisão 1 com reset reason, app desc, partições, heap por capacidade, stack watermark e `idf.py size`, build validado em 2026-12-23)
-  - [x] Lab 02 — concluído (spec aprovada, componentes `led_driver`/`heartbeat` + `README.md`, build validado em `esp32` em 2026-12-23; revisão 1 com API por handle, `REQUIRES`/`PRIV_REQUIRES` corrigidos, `_Static_assert`, laço sem polling, componentes v0.2.0 e testes Unity no host, validada em 2026-12-23)
-  - [x] Lab 03 — concluído (spec aprovada, EIM + Docker + `dependencies.lock` + `README.md`, builds local e Docker validados em `esp32` em 2026-12-23; revisão 1 com build reproduzível comprovado host = Docker, imagem por digest, artefatos via BuildKit, cache do Component Manager e `check_env.sh --strict`, validada em 2026-12-23)
-  - [x] Lab 04 — concluído (spec aprovada, pipeline com fila, ring buffer, mutex, semáforo de contagem e event group + `README.md`, build validado em `esp32` e `esp32c3` e execução validada no QEMU e em placa em 2026-12-23)
-  - [x] Lab 05 — concluído (spec aprovada, ISRs de GPIO em IRAM + fila, GPTimer × `esp_timer` com medição de intervalo e latência + `README.md`, build, medições, botão e LED validados em placa `esp32` em 2026-12-23)
-  - [ ] Projeto 1.1 · [ ] Projeto 1.2 · [ ] Projeto 1.3
-- **Módulo 2:** [ ] Lab 06 · [ ] Lab 07 · [ ] Lab 08 · [ ] Lab 09 · [ ] Lab 10 · [ ] Projeto 2.1 · [ ] Projeto 2.2 · [ ] Projeto 2.3
-- **Módulo 3:** [ ] Lab 11 · [ ] Lab 12 · [ ] Projeto 3.1 · [ ] Projeto 3.2 · [ ] Projeto 3.3
-- **Módulo 4:** [ ] Lab 13 · [ ] Lab 14 · [ ] Lab 15 · [ ] Lab 16 · [ ] Projeto 4.1 · [ ] Projeto 4.2 · [ ] Projeto 4.3
-- **Módulo 5:** [ ] Lab 17 · [ ] Lab 18 · [ ] Projeto 5.1 · [ ] Projeto 5.2 · [ ] Projeto 5.3
-- **Módulo 6:** [ ] Lab 19 · [ ] Lab 20 · [ ] Lab 21 · [ ] Lab 22 · [ ] Projeto 6.1 · [ ] Projeto 6.2 · [ ] Projeto 6.3
-
-> Itens concluídos ganham uma linha própria com data e resumo, como os do Módulo 1. Pastas: labs em `labs/lab_XX_<slug>/`, projetos em `projects/proj_X_Y_<slug>/`.
-
+> **Progresso:** o checkbox de cada item abaixo é o único indicador de conclusão. Data, validação e revisões ficam no cabeçalho da spec do item (`plans/TASK-*.md`). Pastas: labs em `labs/lab_XX_<slug>/`, projetos em `projects/proj_X_Y_<slug>/`.
 
 * **Alvo padrão:** ESP32 genérico (`ESP32-D0WD` / DevKit WROOM-32)
 * **Notas de portabilidade:** Sempre que aplicável, documentar diferenças para `ESP32-C3`, `ESP32-C6`, `ESP32-S3` e `ESP32-P4`.
@@ -52,11 +37,11 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 
 ### Projetos Finais — Módulo 1
 
-* \[ \] **Projeto 1.1 — Cronômetro de Bancada com Eventos e Estatística**
+* \[x\] **Projeto 1.1 — Cronômetro de Bancada com Eventos e Estatística**
   * `esp_timer` / `GPTimer` + interrupções externas (`GPIO ISR` + `IRAM_ATTR`) em dois pinos (início e fim), enviando leituras em µs via `xQueue` para uma *task* no Core 1 calcular média, desvio padrão e exibir via `ESP_LOG`.
-* \[ \] **Projeto 1.2 — Monitor de Saúde do Sistema (Componente Reutilizável)**
+* \[x\] **Projeto 1.2 — Monitor de Saúde do Sistema (Componente Reutilizável)**
   * Componente `components/sys_monitor/` com `Kconfig` próprio rodando em baixa prioridade para reportar heap livre, *high watermark* de *stack* de cada tarefa e uso aproximado de CPU.
-* \[ \] **Projeto 1.3 — Ambiente de Build Reprodutível com CI**
+* \[x\] **Projeto 1.3 — Ambiente de Build Reprodutível com CI**
   * Vai além do Lab 03: workflow de **GitHub Actions** que compila labs/projetos em matriz (`espressif/idf` com versão fixada em `.idf-version`), contexto de `docker build` na raiz do repositório para incluir `components/` compartilhados, verificação de `dependencies.lock` atualizado e publicação dos binários como artefatos.
 
 ---

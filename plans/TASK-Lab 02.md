@@ -2,6 +2,7 @@
 
 > **Status:** aprovada — implementada e build validada em `esp32` (2026-12-23)
 > **Revisão 1 (2026-12-23):** aprovada — implementada; build em `esp32` e testes no host (Docker `espressif/idf:v6.1`) validados, sem placa — ver seção "Revisão 1".
+> **Resumo:** componentes `led_driver`/`heartbeat` + `README.md`, build validado em `esp32` em 2026-12-23; revisão 1 com API por handle, `REQUIRES`/`PRIV_REQUIRES` corrigidos, `_Static_assert`, laço sem polling, componentes v0.2.0 e testes Unity no host, validada em 2026-12-23
 > **Item do roteiro:** `plans/README.md` → Lab 02 — Criação de Componentes Reutilizáveis (`components/`)
 > **Alvo:** ESP32 genérico (`esp32`, ESP32-D0WD / DevKit WROOM-32), ESP-IDF v6.x
 > **Pasta prevista:** `labs/lab_02_componentes_reutilizaveis/` + componentes em `components/`

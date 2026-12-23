@@ -1,0 +1,7 @@
+version: "0.1.0"
+description: Pareamento de bordas inicio/fim e estatistica incremental, testaveis no host
+license: "GPL-3.0-or-later"
+repository: "https://github.com/felipex/esp32-tutorial.git"
+dependencies:
+  idf:
+    version: ">=6.1"

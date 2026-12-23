@@ -1,0 +1,9 @@
+.git
+worktree
+out
+**/out
+**/build
+**/build-*
+**/sdkconfig
+**/sdkconfig.old
+**/managed_components

@@ -1,0 +1,13 @@
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_40M=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+# Contadores de tempo por task; ativa tambem uxTaskGetSystemState()
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+# Relogio de 1 MHz comum aos dois nucleos (padrao do IDF, fixado)
+CONFIG_FREERTOS_RUN_TIME_STATS_USING_ESP_TIMER=y
+# Com 32 bits o contador estoura a cada ~71 min
+CONFIG_FREERTOS_RUN_TIME_COUNTER_TYPE_U64=y
+# Inclui o nucleo de cada task na coleta
+CONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y
