@@ -43,6 +43,7 @@ Obrigatório em cada projeto:
 - Explicação de `sdkconfig.defaults` / `menuconfig`
 - Armadilhas de produção
 - Ao final, notas curtas sobre ESP32-C3/C6/S3/P4 quando periférico, pino de strapping, consumo ou API diferirem
+- Seção **Referências** com os links da documentação oficial da Espressif (preferencialmente da versão do IDF usada) e de outras fontes que serviram de inspiração
 
 ## Commits
 - Seguem o formato `<tipo>(escopo): descrição` (em português, imperativo e curto).
