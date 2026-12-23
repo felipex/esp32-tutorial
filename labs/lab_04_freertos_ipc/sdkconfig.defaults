@@ -1,0 +1,12 @@
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_40M=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+# Tick de 10 ms (padrao do IDF, fixado): todos os periodos do lab sao multiplos dele
+CONFIG_FREERTOS_HZ=100
+# Deteccao de estouro de stack por canario (padrao do IDF, fixado)
+CONFIG_FREERTOS_CHECK_STACKOVERFLOW_CANARY=y
+# Task watchdog vigiando a IDLE dos dois nucleos (padrao do IDF, fixado)
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=y
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=y
