@@ -26,7 +26,7 @@ case "${1:-}" in
             exit 1
         elif ! diff -u --label "$LOCK (versionado)" --label "$LOCK (apos o build)" \
                 "$COPIA" "$LOCK" >&2; then
-            echo "ERRO: $LOCK desatualizado: compile localmente, revise e versione o novo" >&2
+            echo "ERRO: $LOCK desatualizado: rode 'idf.py reconfigure', revise e versione o novo" >&2
             exit 1
         else
             echo "Lock OK: $LOCK em dia"

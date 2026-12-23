@@ -170,7 +170,7 @@ Abra o job que falhou e reproduza no seu PC com o mesmo script:
 
 | Mensagem | Causa | O que fazer |
 |---|---|---|
-| `dependencies.lock desatualizado` | Manifesto ou componente mudou | Compile o projeto localmente, revise o diff e versione o lock |
+| `dependencies.lock desatualizado` | Manifesto ou componente mudou | Rode `idf.py reconfigure` no projeto, revise o diff e versione o lock |
 | `o build gerou dependencies.lock` | Lock nunca versionado | Versione o lock gerado |
 | `.idf-image usa X, mas .idf-version espera Y` | Atualização pela metade | Veja a seção seguinte |
 | Erro de compilação | Código | `build_docker.sh <pasta>` |
@@ -230,6 +230,7 @@ Em 2026-12-23, com a imagem de `.idf-image`:
 
 - **Hash que muda sem o código mudar:** só o Lab 03 e este projeto usam `CONFIG_APP_REPRODUCIBLE_BUILD`. Nos demais, data e hora entram no binário.
 - **Versão do app nos outros labs:** `.git` não entra no container, então projetos sem `PROJECT_VER` não recebem a versão do `git describe`. Use o `build-info.txt` para saber o commit.
+- **Build incremental esconde lock desatualizado:** se só mudou algo em `components/` (por exemplo, após um `git merge`), `idf.py build` pode não reexecutar o CMake e deixa o lock antigo. Rode `idf.py reconfigure`. O CI sempre compila do zero.
 - **Actions desatualizadas:** fixar por SHA impede surpresas, mas também correções automáticas. Revise periodicamente.
 - **Artefato não é release:** expira em 14 dias. Firmware entregue a alguém precisa de armazenamento permanente e, em produção, assinatura.
 - **Teste em cache:** o BuildKit não repete um passo cujo conteúdo não mudou. O `testar_host.sh` usa `--no-cache-filter` para que os testes realmente executem.
