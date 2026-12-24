@@ -1,0 +1,39 @@
+menu "Lab 07"
+
+    config LAB07_ADC_GPIO
+        int "GPIO da entrada analogica (ADC1)"
+        default 34
+        range 32 39
+        help
+            So pinos do ADC1: o ADC2 disputa o hardware com o Wi-Fi. GPIO37 e
+            GPIO38 nao aparecem nos conectores da DevKit.
+
+    config LAB07_TAXA_HZ
+        int "Taxa de amostragem no modo continuo (Hz)"
+        default 40000
+        range 20000 200000
+
+    config LAB07_DURACAO_S
+        int "Duracao da fase continua (s)"
+        default 5
+        range 1 60
+
+    config LAB07_SINAL_INTERNO
+        bool "Gerar o sinal de teste com o DAC (GPIO25)"
+        default y
+        help
+            Exige um jumper entre GPIO25 e a entrada do ADC. Desmarque para
+            medir um potenciometro ou outro sinal externo de 0 a 3,3 V: o
+            GPIO25 fica livre.
+
+    config LAB07_SENO_HZ
+        int "Frequencia da senoide de teste (Hz)"
+        depends on LAB07_SINAL_INTERNO
+        default 1000
+        range 130 5000
+
+    config LAB07_CONSUMIDOR_LENTO
+        bool "Atrasar o consumidor para provocar perda de dados"
+        default n
+
+endmenu
