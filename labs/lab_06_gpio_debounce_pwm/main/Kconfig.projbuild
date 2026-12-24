@@ -1,0 +1,57 @@
+menu "Lab 06"
+
+    config LAB06_BOTAO_GPIO
+        int "GPIO do botao (ativo baixo)"
+        default 0
+        range 0 SOC_GPIO_IN_RANGE_MAX
+        help
+            Botao ligado entre o GPIO e o GND. O padrao (GPIO0) e o botao BOOT
+            da DevKit. Use 27 para um botao externo. GPIO34-39 nao tem pull-up
+            interno e exigem um resistor externo para 3V3. Nao use GPIO6-11
+            (flash). Ignorado com o autoteste ligado.
+
+    config LAB06_LED_GPIO
+        int "GPIO do LED (saida PWM)"
+        default 2
+        range 0 SOC_GPIO_OUT_RANGE_MAX
+        help
+            O padrao (GPIO2) e o LED onboard da maioria das DevKit V1. Use 25
+            para um LED externo com resistor. Nao use GPIO6-11 (flash).
+
+    config LAB06_LED_ATIVO_ALTO
+        bool "LED acende com nivel alto"
+        default y
+        help
+            Desmarque para um LED ligado entre o 3V3 e o GPIO.
+
+    config LAB06_DEBOUNCE_MS
+        int "Tempo de estabilidade do debounce (ms)"
+        default 20
+        range 5 100
+        help
+            Um nivel novo so e aceito depois deste tempo sem nenhuma borda.
+
+    config LAB06_LONGO_MS
+        int "Duracao do toque longo (ms)"
+        default 800
+        range 300 5000
+
+    config LAB06_FADE_MS
+        int "Duracao da transicao entre niveis (ms)"
+        default 400
+        range 50 5000
+
+    config LAB06_RESPIRAR_MS
+        int "Ciclo completo do efeito respirar (ms)"
+        default 3000
+        range 1000 10000
+
+    config LAB06_AUTOTESTE
+        bool "Autoteste: simular toques com repique no GPIO18"
+        default n
+        help
+            O GPIO18 substitui o botao, como entrada e saida. O firmware gera
+            toques com repique e confere os eventos obtidos. Nao ligue nada a
+            este pino.
+
+endmenu

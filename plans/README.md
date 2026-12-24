@@ -48,9 +48,9 @@ Guia de acompanhamento prático para dominar o desenvolvimento profissional com 
 
 ## Módulo 2: Periféricos e Aquisição de Sinais
 
-* \[ \] **Lab 06 — GPIO Digital, Debounce e PWM (LEDC)**
+* \[x\] **Lab 06 — GPIO Digital, Debounce e PWM (LEDC)**
   * Entradas com *debounce* não-bloqueante e PWM de alta resolução via `driver/ledc.h` (*fade* por hardware).
-* \[ \] **Lab 07 — Leituras Analógicas (ADC Oneshot e Contínuo/DMA)**
+* \[x\] **Lab 07 — Leituras Analógicas (ADC Oneshot e Contínuo/DMA)**
   * Leitura calibrada em mV (`esp_adc/adc_oneshot.h` + `adc_cali`) e amostragem rápida via `adc_continuous` (DMA). *(Priorizar ADC1 com Wi-Fi ativo).*
 * \[ \] **Lab 08 — Touch Capacitivo Nativo**
   * Leitura e filtragem de ruído nos pinos capacitivos do ESP32 genérico com o driver novo `driver/touch_sens.h` (componente `esp_driver_touch_sens`, touch V1 no ESP32); não usar o legado `driver/touch_pad.h`.
