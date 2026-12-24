@@ -1,6 +1,6 @@
 # TASK-Lab 06 — Especificação
 
-> **Status:** aprovada — implementada; testes no host, build e autoteste em placa validados (2026-12-23). Pendente: botão BOOT e aparência dos efeitos no LED, que dependem de alguém na bancada
+> **Status:** aprovada — implementada; testes no host, build, autoteste, botão BOOT e efeitos no LED validados em placa `esp32` (2026-12-23)
 > **Resumo:** ISR + *debounce* por estabilidade, LEDC em 5 kHz/13 bits com *fades* de até 50 ms e curva gama + `README.md`; 13 testes no host, 40/40 casos do autoteste (480 bordas) e transições de 388 a 399 ms para 400 ms pedidos, em `esp32` rev. 3.0
 > **Ajustes na implementação:** `CONFIG_FREERTOS_HZ=1000`, porque a amostragem de 5 ms não cabe no tick de 10 ms; `ledc_set_fade_with_step()` com parâmetros próprios, porque a versão por tempo pode levar quase o dobro do pedido; sem `dependencies.lock`, que o build não gera sem `idf_component.yml`
 > **Item do roteiro:** `plans/README.md` → Lab 06 — GPIO Digital, Debounce e PWM (LEDC)

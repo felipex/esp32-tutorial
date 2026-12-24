@@ -243,7 +243,7 @@ I (18655) AUTOTESTE: PASSOU: 40 casos
 - Transições de 400 ms levaram de 388 a 399 ms.
 - Com um efeito em andamento, os comandos foram atendidos em até 39 ms, dentro do limite de 50 ms por segmento.
 
-> **Validação (2026-12-23):** testes no host, build local e em Docker, inicialização e autoteste em placa. A recuperação de *fade* foi testada com uma versão temporária que descartava avisos de fim. **Pendente:** botão BOOT e aparência dos efeitos no LED, que dependem de alguém na bancada.
+> **Validação (2026-12-23):** testes no host, build local e em Docker, inicialização e autoteste em placa. Botão BOOT, transições de brilho, toque longo e efeito "respirar" conferidos na bancada, a olho. A recuperação de *fade* foi testada com uma versão temporária que descartava avisos de fim.
 
 ### Experimentos
 
